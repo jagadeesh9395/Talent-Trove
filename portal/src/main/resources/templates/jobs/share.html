@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Trove</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/orange-avenue');
+        .brand-title {
+            font-family: 'Orange Avenue DEMO Regular', 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+        @font-face {
+            font-family: 'Mollani';
+            src: url('https://db.onlinewebfonts.com/t/1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c.woff2') format('woff2'),
+                 url('https://db.onlinewebfonts.com/t/1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-3 mb-3 brand-title">Talent Trove</h1>
+                <p class="lead mb-4" style="font-family: 'Mollani', sans-serif; font-size: 1.5rem;">Treasure of Job Opportunities</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}" 
+      data-layout-title="Share Job: <span th:text="${job.title}">Job Title</span>">
+<head>
+    <title>Share Job: <span th:text="${job.title}">Job Title</span></title>
+    <th:block layout:fragment="styles">
+    <style>
+        /* Page-specific styles */
+    </style>
+    </th:block>
+</head>
+<body>
+    <div layout:fragment="content">
+    <!-- Main content will be inserted here -->
+    <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Job: <span th:text="${job.title}">Job Title</span></title>
+    <meta name="description" th:content="'Share ' + ${job.title} + ' at ' + ${job.companyName}">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --font-primary: 'Inter', sans-serif;
+            --font-secondary: 'Playfair Display', serif;
+        }
+        
+        body {
+            font-family: var(--font-primary);
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+            font-family: var(--font-secondary);
+            font-weight: 700;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-outline-primary {
+            color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+        
+        .social-btn {
+            min-width: 120px;
+            margin: 5px;
+        }
+    </style>
+    
+    <!-- Open Graph / Facebook / Twitter meta tags for better sharing -->
+    <meta property="og:title" th:content="${job.title} + ' at ' + ${job.companyName}">
+    <meta property="og:description" th:content="${job.description ?: 'Check out this job opportunity'}">
+    <meta property="og:url" th:content="${shareLink}">
+    <meta property="og:type" content="article">
+    
+    <!-- Twitter Card data -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${job.title}">
+    <meta name="twitter:description" th:content="${job.description ?: 'Check out this job opportunity'}">
+</head>
+
+<body>
+<div layout:fragment="content">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h4 class="mb-0">Share This Job</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3 th:text="${job.title + ' at ' + job.companyName}">Job Title at Company</h3>
+                            <p class="text-muted" th:if="${job.location}" th:text="${job.location}">Location</p>
+                        </div>
+                        
+                        <!-- Share Link -->
+                        <div class="mb-4">
+                            <label for="shareLink" class="form-label">Shareable Link</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="shareLink" th:value="${shareLink}" readonly>
+                                <button class="btn btn-outline-secondary" type="button" id="copyLinkBtn" 
+                                        data-bs-toggle="tooltip" data-bs-placement="top" title="Copy to clipboard">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Copy this link to share with others</div>
+                        </div>
+                        
+                        <!-- Social Sharing Buttons -->
+                        <div class="mb-4">
+                            <h6>Share via</h6>
+                            <div class="d-flex gap-2 flex-wrap">
+                            <!-- LinkedIn -->
+                            <a th:href="${linkedInUrl}" 
+                               class="btn btn-outline-primary btn-sm social-btn" 
+                               target="_blank" 
+                               rel="noopener noreferrer">
+                                <i class="fab fa-linkedin me-1"></i> LinkedIn
+                            </a>
+                            
+                            <!-- Twitter -->
+                            <a th:href="${twitterUrl}" 
+                               class="btn btn-outline-info btn-sm social-btn" 
+                               target="_blank" 
+                               rel="noopener noreferrer">
+                                <i class="fab fa-twitter me-1"></i> Twitter
+                            </a>
+                            
+                            <!-- Email -->
+                            <a th:href="${emailUrl}" 
+                               class="btn btn-outline-secondary btn-sm social-btn">
+                                <i class="fas fa-envelope me-1"></i> Email
+                            </a>
+                            
+                            <!-- WhatsApp -->
+                            <a th:href="${whatsappUrl}" 
+                               class="btn btn-outline-success btn-sm social-btn" 
+                               target="_blank" 
+                               rel="noopener noreferrer">
+                                <i class="fab fa-whatsapp me-1"></i> WhatsApp
+                            </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Job Preview -->
+                        <div class="card border">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">Preview</h6>
+                            </div>
+                            <div class="card-body">
+                                <h5 th:text="${job.title}">Job Title</h5>
+                                <p class="text-muted" th:if="${job.companyName}" th:text="${job.companyName}">Company Name</p>
+                                <p th:if="${job.location}" class="mb-2">
+                                    <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                                    <span th:text="${job.location}">Location</span>
+                                </p>
+                                <p th:if="${job.employmentType}" class="mb-2">
+                                    <i class="fas fa-briefcase text-muted me-2"></i>
+                                    <span th:text="${job.employmentType}">Employment Type</span>
+                                </p>
+                                <div th:if="${job.salaryMin != null || job.salaryMax != null}" class="mb-2">
+                                    <i class="fas fa-money-bill-wave text-muted me-2"></i>
+                                    <span th:if="${job.salaryMin != null and job.salaryMax != null}">
+                                        <span th:text="${job.salaryCurrency ?: '$'}"></span><span th:text="${#numbers.formatDecimal(job.salaryMin, 1, 2)}">0</span> - 
+                                        <span th:text="${job.salaryCurrency ?: '$'}"></span><span th:text="${#numbers.formatDecimal(job.salaryMax, 1, 2)}">0</span> 
+                                        <span th:if="${job.salaryCurrency}" class="text-muted small">(<span th:text="${job.salaryCurrency}"></span>)</span>
+                                    </span>
+                                    <span th:if="${job.salaryMin != null and job.salaryMax == null}">
+                                        From $<span th:text="${#numbers.formatDecimal(job.salaryMin, 1, 2)}">0</span>
+                                    </span>
+                                    <span th:if="${job.salaryMin == null and job.salaryMax != null}">
+                                        Up to $<span th:text="${#numbers.formatDecimal(job.salaryMax, 1, 2)}">0</span>
+                                    </span>
+                                </div>
+                                <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-sm btn-outline-primary mt-2">
+                                    View Job Details
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Back to Job -->
+                        <div class="mt-4 text-center">
+                            <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Back to Job
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Copy to Clipboard -->
+<div th:fragment="scripts">
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+            
+            // Copy to clipboard functionality
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            if (copyLinkBtn) {
+                copyLinkBtn.addEventListener('click', function() {
+                    const shareLink = document.getElementById('shareLink');
+                    shareLink.select();
+                    shareLink.setSelectionRange(0, 99999); // For mobile devices
+                    
+                    try {
+                        // Copy the text
+                        document.execCommand('copy');
+                        
+                        // Update tooltip text
+                        const tooltip = bootstrap.Tooltip.getInstance(copyLinkBtn);
+                        const originalTitle = copyLinkBtn.getAttribute('data-bs-original-title');
+                        tooltip.setContent({'.tooltip-inner': 'Copied!'});
+                        
+                        // Revert tooltip text after 2 seconds
+                        setTimeout(() => {
+                            tooltip.setContent({'.tooltip-inner': originalTitle});
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Failed to copy text: ', err);
+                    }
+                });
+            }
+        });
+    </script>
+</div>
+</body>
+</html>
+
+    </div>
+    
+    <th:block layout:fragment="scripts">
+        <!-- Page-specific scripts will be inserted here -->
+    </th:block>
+</body>
+</html>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0 text-muted">&copy; 2023 TalentTrove. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

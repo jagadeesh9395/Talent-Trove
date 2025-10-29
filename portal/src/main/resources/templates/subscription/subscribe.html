@@ -129,7 +129,6 @@
     </style>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
 
 <div class="container py-5">
     <div class="text-center mb-5">
@@ -144,7 +143,17 @@
                     <p class="text-muted mb-0">Get notified when new jobs match your criteria</p>
                 </div>
                 <div class="card-body p-4">
-                    <form th:action="@{/subscribe}" th:object="${subscriptionDto}" method="post">
+                    <!-- Success/Error Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success mb-4" th:text="${successMessage}"></div>
+                    <div th:if="${errorMessage}" class="alert alert-danger mb-4" th:text="${errorMessage}"></div>
+                    
+                    <form th:action="@{/subscriptions}" method="post" id="subscriptionForm" th:object="${subscriptionDto}">
+                        <!-- Form Errors -->
+                        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                            <ul class="mb-0">
+                                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                            </ul>
+                        </div>
                         <!-- Contact Information -->
                         <div class="mb-4">
                             <h5 class="mb-3 text-primary"><i class="fas fa-envelope me-2"></i>Contact Information</h5>
@@ -154,7 +163,8 @@
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-user text-muted"></i></span>
                                         <input type="text" class="form-control form-control-lg" id="name"
-                                               th:field="*{name}" placeholder="John Doe" required>
+                                               name="name" th:field="*{name}" placeholder="John Doe" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -162,10 +172,8 @@
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted"></i></span>
                                         <input type="email" class="form-control form-control-lg" id="email"
-                                               th:field="*{email}" placeholder="your@email.com" required>
-                                        <div class="invalid-feedback">
-                                            Please provide a valid email address
-                                        </div>
+                                               name="email" th:field="*{email}" placeholder="your@email.com" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                                     </div>
                                 </div>
                             </div>
@@ -180,7 +188,7 @@
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
                                         <input type="text" class="form-control form-control-lg" id="jobTitle"
-                                               th:field="*{keywords}" placeholder="e.g., Software Engineer, Marketing Manager">
+                                               name="keywords" th:value="${#strings.listJoin(subscriptionDto.keywords, ', ')}" placeholder="e.g., Software Engineer, Marketing Manager">
                                     </div>
                                     <div class="form-text">Separate multiple keywords with commas</div>
                                 </div>
@@ -188,9 +196,10 @@
                                     <label for="location" class="form-label fw-semibold">Preferred Location</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt text-muted"></i></span>
-                                        <input type="text" class="form-control form-control-lg" id="location"
-                                               th:field="*{location}" placeholder="City, State, or Remote">
+                                        <input type="text" class="form-control form-control-lg" id="locations"
+                                               name="locations" th:value="${#strings.listJoin(subscriptionDto.locations, ', ')}" placeholder="e.g., New York, Remote, California">
                                     </div>
+                                    <div class="form-text">Separate multiple locations with commas</div>
                                 </div>
                             </div>
 
@@ -199,23 +208,23 @@
                                     <label class="form-label fw-semibold">Job Type</label>
                                     <div class="d-flex flex-wrap gap-3">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="fullTime" value="FULL_TIME" th:field="*{employmentTypes}">
+                                            <input class="form-check-input" type="checkbox" id="fullTime" value="FULL_TIME" name="jobTypes">
                                             <label class="form-check-label" for="fullTime">Full-time</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="partTime" value="PART_TIME" th:field="*{employmentTypes}">
+                                            <input class="form-check-input" type="checkbox" id="partTime" value="PART_TIME" name="jobTypes">
                                             <label class="form-check-label" for="partTime">Part-time</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="contract" value="CONTRACT" th:field="*{employmentTypes}">
+                                            <input class="form-check-input" type="checkbox" id="contract" value="CONTRACT" name="jobTypes">
                                             <label class="form-check-label" for="contract">Contract</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="internship" value="INTERNSHIP" th:field="*{employmentTypes}">
+                                            <input class="form-check-input" type="checkbox" id="internship" value="INTERNSHIP" name="jobTypes">
                                             <label class="form-check-label" for="internship">Internship</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="remote" value="REMOTE" th:field="*{employmentTypes}">
+                                            <input class="form-check-input" type="checkbox" id="remote" value="REMOTE" name="jobTypes">
                                             <label class="form-check-label" for="remote">Remote</label>
                                         </div>
                                     </div>
@@ -223,11 +232,12 @@
 
                                 <div class="col-md-6">
                                     <label for="frequency" class="form-label fw-semibold">Alert Frequency</label>
-                                    <select class="form-select form-select-lg" id="frequency" th:field="*{frequency}">
-                                        <option value="DAILY">Daily</option>
-                                        <option value="WEEKLY" selected>Weekly</option>
-                                        <option value="BIWEEKLY">Bi-weekly</option>
-                                        <option value="MONTHLY">Monthly</option>
+                                    <select class="form-select form-select-lg" id="frequency" name="frequency" th:value="${subscriptionDto.frequency}">
+                                        <option th:each="freq : ${frequencies}" 
+                                                th:value="${freq}" 
+                                                th:text="${freq}" 
+                                                th:selected="${subscriptionDto.frequency == freq}">
+                                        </option>
                                     </select>
                                 </div>
                             </div>
@@ -237,10 +247,11 @@
                                 <div class="row g-2">
                                     <div class="col-6 col-md-4" th:each="expLevel : ${T(com.job.portal.model.ExperienceLevel).values()}">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox"
+                                            <input class="form-check-input" type="radio"
                                                    th:id="'exp_' + ${expLevel}"
                                                    th:value="${expLevel}"
-                                                   th:field="*{experienceLevels}">
+                                                   name="experienceLevel"
+                                                   th:field="*{experienceLevel}">
                                             <label class="form-check-label" th:for="'exp_' + ${expLevel}"
                                                    th:text="${expLevel.displayName}">
                                                 Experience Level
@@ -250,71 +261,34 @@
                                 </div>
                             </div>
 
-                            <div class="mt-3">
-                                <label for="skills" class="form-label fw-semibold">Required Skills</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light"><i class="fas fa-code text-muted"></i></span>
-                                    <input type="text" class="form-control form-control-lg" id="skills"
-                                           placeholder="e.g., Java, React, Project Management"
-                                           th:field="*{skills}">
-                                </div>
-                                <div class="form-text">Separate skills with commas</div>
-                            </div>
-
-                            <div class="form-check form-switch mt-3">
-                                <input class="form-check-input" type="checkbox" id="exactMatch" th:field="*{exactMatch}">
-                                <label class="form-check-label" for="exactMatch">
-                                    Only show jobs that match all my criteria exactly
-                                </label>
-                            </div>
                         </div>
 
                         <!-- Notification Preferences -->
                         <div class="mb-4">
                             <h5 class="mb-3 text-primary"><i class="fas fa-bell me-2"></i>Notification Preferences</h5>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="card bg-light">
-                                        <div class="card-body">
-                                            <h6 class="card-title fw-semibold">Notification Types</h6>
-                                            <div class="form-check form-switch mb-2">
-                                                <input class="form-check-input" type="checkbox" id="emailAlerts" checked disabled>
-                                                <label class="form-check-label" for="emailAlerts">
-                                                    Email Alerts
-                                                </label>
-                                            </div>
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="browserAlerts" th:field="*{browserNotifications}">
-                                                <label class="form-check-label" for="browserAlerts">
-                                                    Browser Notifications
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="card bg-light h-100">
-                                        <div class="card-body">
-                                            <h6 class="card-title fw-semibold">Privacy Settings</h6>
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="shareProfile" th:field="*{shareProfile}">
-                                                <label class="form-check-label" for="shareProfile">
-                                                    Allow recruiters to see my profile
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                You will receive email notifications based on your selected frequency.
                             </div>
                         </div>
 
                         <div class="d-grid gap-3 d-md-flex justify-content-md-end pt-3">
-                            <button type="reset" class="btn btn-outline-secondary btn-lg px-4">
+                            <a th:href="@{/}" class="btn btn-outline-secondary btn-lg px-4 me-md-2">
+                                <i class="fas fa-home me-2"></i> Back to Home
+                            </a>
+                            <button type="reset" class="btn btn-outline-secondary btn-lg px-4 me-md-2">
                                 <i class="fas fa-undo me-2"></i> Reset Form
                             </button>
-                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-4" id="submitBtn">
                                 <i class="fas fa-bell me-2"></i> Create Job Alert
                             </button>
+                            <script>
+                                document.getElementById('subscriptionForm').addEventListener('submit', function(e) {
+                                    const btn = document.getElementById('submitBtn');
+                                    btn.disabled = true;
+                                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Creating...';
+                                });
+                            </script>
                         </div>
                     </form>
                 </div>

@@ -253,7 +253,7 @@ public class JobServiceImpl implements JobService {
         return modelMapper.map(job, JobDto.class);
     }
 
-    private Job convertToEntity(JobDto jobDto) {
+    public Job convertToEntity(JobDto jobDto) {
         return modelMapper.map(jobDto, Job.class);
     }
 }

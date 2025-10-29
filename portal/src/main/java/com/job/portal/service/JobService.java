@@ -1,6 +1,7 @@
 package com.job.portal.service;
 
 import com.job.portal.dto.JobDto;
+import com.job.portal.model.Job;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -44,6 +45,13 @@ public interface JobService {
      * Get distinct locations for location dropdown
      */
     List<String> getDistinctLocations();
+    
+    /**
+     * Convert JobDto to Job entity
+     * @param jobDto the job DTO to convert
+     * @return the converted Job entity
+     */
+    Job convertToEntity(JobDto jobDto);
     
     /**
      * Get jobs by company name with pagination

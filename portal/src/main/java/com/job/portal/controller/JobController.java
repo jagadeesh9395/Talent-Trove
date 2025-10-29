@@ -2,12 +2,14 @@ package com.job.portal.controller;
 
 import com.job.portal.dto.JobDto;
 import com.job.portal.kafka.JobEventProducer;
+import com.job.portal.model.Job;
+import com.job.portal.service.JobAlertService;
 import com.job.portal.service.JobService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -20,17 +22,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/jobs")
-@Tag(name = "Jobs", description = "APIs for managing job postings")
+@Tag(name = "Jobs", description = "REST APIs for managing job postings")
+@RequiredArgsConstructor
+@Slf4j
 public class JobController {
 
     private final JobService jobService;
     private final JobEventProducer jobEventProducer;
-
-    @Autowired
-    public JobController(JobService jobService, JobEventProducer jobEventProducer) {
-        this.jobService = jobService;
-        this.jobEventProducer = jobEventProducer;
-    }
+    private final JobAlertService jobAlertService;
 
     @GetMapping
     @Operation(summary = "Get all jobs with pagination")
@@ -48,8 +47,8 @@ public class JobController {
     @Operation(summary = "Create a new job posting")
     public ResponseEntity<JobDto> createJob(@Valid @RequestBody JobDto jobDto) {
         JobDto createdJob = jobService.createJob(jobDto);
-        // Publish job posted event
         jobEventProducer.sendJobPostedEvent(createdJob);
+        jobAlertService.sendJobAlerts(jobService.convertToEntity(createdJob));
         return new ResponseEntity<>(createdJob, HttpStatus.CREATED);
     }
 
@@ -59,7 +58,6 @@ public class JobController {
             @PathVariable String id,
             @Valid @RequestBody JobDto jobDto) {
         JobDto updatedJob = jobService.updateJob(id, jobDto);
-        // Publish job updated event
         jobEventProducer.sendJobUpdatedEvent(updatedJob);
         return ResponseEntity.ok(updatedJob);
     }
@@ -90,8 +88,9 @@ public class JobController {
     }
 
     @GetMapping("/company/{companyName}")
-    public ResponseEntity<Page<JobDto>> getJobsByCompany(@PathVariable String companyName,
-                                                         @PageableDefault(page = 0, size = 10, sort = "postedDate", direction = Sort.Direction.DESC) Pageable pageable) {
+    public ResponseEntity<Page<JobDto>> getJobsByCompany(
+            @PathVariable String companyName,
+            @PageableDefault(page = 0, size = 10, sort = "postedDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(jobService.getJobsByCompany(companyName, pageable));
     }
 
@@ -99,13 +98,14 @@ public class JobController {
     @Operation(summary = "Get jobs by location")
     public ResponseEntity<Page<JobDto>> getJobsByLocation(
             @PathVariable String location,
-            @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(page = 0, size = 10, sort = "postedDate", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(jobService.getJobsByLocation(location, pageable));
     }
 
     @GetMapping("/remote")
     @Operation(summary = "Get all remote jobs")
-    public ResponseEntity<Page<JobDto>> getRemoteJobs(@PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+    public ResponseEntity<Page<JobDto>> getRemoteJobs(
+            @PageableDefault(page = 0, size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(jobService.getRemoteJobs(pageable));
     }
 }

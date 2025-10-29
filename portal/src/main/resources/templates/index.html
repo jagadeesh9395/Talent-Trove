@@ -722,13 +722,16 @@
     </div>
 
     <div class="text-center mt-5">
-        <a th:href="@{/jobs}" class="btn btn-outline-primary">View All Jobs</a>
+        <div class="d-inline-flex gap-2">
+            <a th:href="@{/jobs}" class="btn btn-outline-primary">
+                <i class="fas fa-briefcase me-1"></i> View All Jobs
+            </a>
+            <a th:href="@{/subscriptions/new}" class="btn btn-outline-secondary">
+                <i class="fas fa-bell me-1"></i> Create Job Alert
+            </a>
+        </div>
     </div>
     </div>
-</section>
-
-<!-- Features Section -->
-<section class="py-5 bg-light">
     <div class="container">
         <div class="row g-4">
             <div class="col-md-4">

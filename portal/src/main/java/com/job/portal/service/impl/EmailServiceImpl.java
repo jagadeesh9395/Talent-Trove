@@ -3,8 +3,9 @@ package com.job.portal.service.impl;
 import com.job.portal.dto.JobDto;
 import com.job.portal.service.EmailService;
 import jakarta.mail.MessagingException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
-import jakarta.mail.internet.MimeUtility;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -93,71 +94,44 @@ public class EmailServiceImpl implements EmailService {
 
         } catch (Exception e) {
             log.error("Failed to send verification email to: {}", to, e);
-            throw new RuntimeException("Failed to send verification email", e);
         }
     }
 
     @Async
     @Override
-    public void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobUrl) {
+    public void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobDescription, String jobUrl) {
         try {
-            log.info("Sending job notification to: {} for job: {}", to, jobTitle);
+            log.info("Sending job notification email to: {} - Job: {}", to, jobTitle);
 
             String subject = String.format(jobNotificationSubject, jobTitle);
-            String fullJobUrl = baseUrl + jobUrl;
+            String jobDetailsUrl = baseUrl + jobUrl;
 
             // Prepare the evaluation context
             Context context = new Context();
             context.setVariable("recipientName", recipientName);
             context.setVariable("jobTitle", jobTitle);
-            context.setVariable("jobUrl", fullJobUrl);
+            context.setVariable("jobDescription", jobDescription);
+            context.setVariable("jobDetailsUrl", jobDetailsUrl);
             context.setVariable("currentDate", LocalDate.now().format(dateFormatter));
+            context.setVariable("unsubscribeUrl", baseUrl + "/subscriptions/unsubscribe?email=" + to);
 
             // Process the template
             String emailContent = templateEngine.process(JOB_NOTIFICATION_TEMPLATE, context);
 
             // Send the email
             sendEmail(to, subject, emailContent, true);
-            log.info("Job notification sent successfully to: {}", to);
+            log.info("Job notification email sent successfully to: {}", to);
 
         } catch (Exception e) {
-            log.error("Failed to send job notification to: {}", to, e);
-            throw new RuntimeException("Failed to send job notification", e);
+            log.error("Failed to send job notification email to: {}", to, e);
+            throw new RuntimeException("Failed to send job notification email", e);
         }
     }
 
+    // Keep the old method signature for backward compatibility
     @Async
-    @Override
-    public void sendDailyJobDigest(String to, String recipientName, List<JobDto> jobs) {
-        if (jobs == null || jobs.isEmpty()) {
-            log.info("No jobs to send in daily digest to: {}", to);
-            return;
-        }
-
-        try {
-            log.info("Sending daily job digest to: {} with {} jobs", to, jobs.size());
-
-            String subject = String.format(dailyDigestSubject, LocalDate.now().format(dateFormatter));
-
-            // Prepare the evaluation context
-            Context context = new Context();
-            context.setVariable("recipientName", recipientName);
-            context.setVariable("jobs", jobs);
-            context.setVariable("totalJobs", jobs.size());
-            context.setVariable("currentDate", LocalDate.now().format(dateFormatter));
-            context.setVariable("formatter", currencyFormatter);
-
-            // Process the template
-            String emailContent = templateEngine.process(DAILY_DIGEST_TEMPLATE, context);
-
-            // Send the email
-            sendEmail(to, subject, emailContent, true);
-            log.info("Daily digest sent successfully to: {} with {} jobs", to, jobs.size());
-
-        } catch (Exception e) {
-            log.error("Failed to send daily digest to: {}", to, e);
-            throw new RuntimeException("Failed to send daily digest", e);
-        }
+    public void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobUrl) {
+        sendJobNotificationEmail(to, recipientName, jobTitle, "", jobUrl);
     }
 
     @Async
@@ -216,34 +190,72 @@ public class EmailServiceImpl implements EmailService {
             // Send the email
             sendEmail(to, subject, emailContent, true);
             log.info("Subscription confirmation sent successfully to: {}", to);
-
         } catch (Exception e) {
             log.error("Failed to send subscription confirmation to: {}", to, e);
             throw new RuntimeException("Failed to send subscription confirmation", e);
         }
     }
 
+    @Async
+    @Override
+    public void sendDailyJobDigest(String to, String recipientName, List<JobDto> jobs) {
+        if (jobs == null || jobs.isEmpty()) {
+            log.info("No jobs to send in daily digest to: {}", to);
+            return;
+        }
+
+        try {
+            log.info("Sending daily job digest to: {} with {} jobs", to, jobs.size());
+
+            String subject = String.format(dailyDigestSubject, LocalDate.now().format(dateFormatter));
+
+            // Prepare the evaluation context
+            Context context = new Context();
+            context.setVariable("recipientName", recipientName);
+            context.setVariable("jobs", jobs);
+            context.setVariable("totalJobs", jobs.size());
+            context.setVariable("currentDate", LocalDate.now().format(dateFormatter));
+            context.setVariable("formatter", currencyFormatter);
+
+            // Process the template
+            String emailContent = templateEngine.process(DAILY_DIGEST_TEMPLATE, context);
+
+            // Send the email
+            sendEmail(to, subject, emailContent, true);
+            log.info("Daily digest sent successfully to: {} with {} jobs", to, jobs.size());
+
+        } catch (Exception e) {
+            log.error("Failed to send daily digest to: {}", to, e);
+            throw new RuntimeException("Failed to send daily digest", e);
+        }
+    }
 
     /**
      * Helper method to send emails
      */
-    private void sendEmail(String to, String subject, String content, boolean isHtml) {
+    private void sendEmail(String to, String subject, String content, boolean isHtml) throws MessagingException, UnsupportedEncodingException {
         try {
+            log.debug("Creating MimeMessage for: {}", to);
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            String encodedFromName = MimeUtility.encodeText(fromName, "UTF-8", null);
-            helper.setFrom(fromEmail, encodedFromName);
+            helper.setFrom(getInternetAddress(fromEmail, fromName));
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(content, isHtml);
 
+            log.debug("Sending email to: {} with subject: {}", to, subject);
             emailSender.send(message);
-
-        } catch (MessagingException | UnsupportedEncodingException e) {
-            log.error("Failed to create email message for: {}", to, e);
-            throw new RuntimeException("Failed to create email message", e);
+            log.info("Successfully sent email to: {}", to);
+        } catch (Exception e) {
+            log.error("Failed to send email to: " + to, e);
+            throw e;
         }
     }
 
+    private InternetAddress getInternetAddress(String address, String personal) throws AddressException, UnsupportedEncodingException {
+        return new InternetAddress(address, personal);
+    }
 }
+
+

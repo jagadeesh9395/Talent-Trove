@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,4 +82,34 @@ public interface JobRepository extends MongoRepository<Job, String> {
     // Count operations
     @Query(value = "{'isActive': true}", count = true)
     long countByIsActiveTrue();
+    
+    @Query("""
+    {
+        'isActive': true,
+        'postedDate': { $gte: ?3 },
+        '$and': [
+            { '$or': [
+                { 'keywords': { '$in': ?0, '$exists': true, '$not': { '$size': 0 } } },
+                { 'keywords': { '$exists': false } },
+                { 'keywords': { '$size': 0 } }
+            ]},
+            { '$or': [
+                { 'location': { '$in': ?1, '$exists': true, '$not': { '$size': 0 } } },
+                { 'location': { '$exists': false } },
+                { 'location': { '$size': 0 } }
+            ]},
+            { '$or': [
+                { 'jobType': { '$in': ?2, '$exists': true, '$not': { '$size': 0 } } },
+                { 'jobType': { '$exists': false } },
+                { 'jobType': { '$size': 0 } }
+            ]}
+        ]
+    }
+    """)
+    List<Job> findNewJobsForSubscription(
+        List<String> keywords,
+        List<String> locations,
+        List<String> jobTypes,
+        LocalDateTime since
+    );
 }

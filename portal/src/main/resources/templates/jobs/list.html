@@ -39,15 +39,20 @@
     </style>
 </head>
 <body>
-    <!-- Main Content -->
-    <main class="py-3">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0">Browse Jobs</h1>
-                <a th:href="@{/}" class="btn btn-outline-primary">
+<!-- Main Content -->
+<main class="py-3">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Browse Jobs</h1>
+            <div>
+                <a th:href="@{/subscriptions/new}" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-bell me-1"></i> Create Job Alert
+                </a>
+                <a th:href="@{/}" class="btn btn-outline-secondary">
                     <i class="fas fa-arrow-left me-1"></i> Back to Home
                 </a>
             </div>
+        </div>
         <div class="container">
             <div class="row">
                 <!-- Filters Sidebar -->
@@ -59,14 +64,14 @@
                         <div class="card-body">
                             <form th:action="@{/jobs}" method="get" id="filterForm">
                                 <!-- Hidden field to preserve search query -->
-                                <input type="hidden" name="query" th:value="${param.query}" />
-                                
+                                <input type="hidden" name="query" th:value="${param.query}"/>
+
                                 <div class="mb-3">
                                     <label for="filterJobType" class="form-label">Job Type</label>
                                     <select class="form-select" id="filterJobType" name="jobType" onchange="this.form.submit()" aria-label="Filter by job type">
                                         <option value="">All Types</option>
-                                        <option th:each="type : ${jobTypes}" 
-                                                th:value="${type}" 
+                                        <option th:each="type : ${jobTypes}"
+                                                th:value="${type}"
                                                 th:text="${type}"
                                                 th:selected="${param.jobType != null && param.jobType == type}">
                                         </option>
@@ -76,8 +81,8 @@
                                     <label for="filterLocation" class="form-label">Location</label>
                                     <select class="form-select" id="filterLocation" name="location" onchange="this.form.submit()" aria-label="Filter by location">
                                         <option value="">All Locations</option>
-                                        <option th:each="loc : ${locations}" 
-                                                th:value="${loc}" 
+                                        <option th:each="loc : ${locations}"
+                                                th:value="${loc}"
                                                 th:text="${loc}"
                                                 th:selected="${param.location != null && param.location == loc}">
                                         </option>
@@ -88,7 +93,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Job Listings -->
                 <div class="col-lg-9">
                     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -100,50 +105,50 @@
                             <i class="fas fa-paper-plane me-2"></i> Post a Job
                         </a>
                     </div>
-                    
+
                     <div class="card mb-4">
                         <div class="card-body p-4">
                             <form th:action="@{/jobs}" method="get" id="searchForm" novalidate>
-                                <input type="hidden" th:if="${param.page != null}" name="page" th:value="0" />
+                                <input type="hidden" th:if="${param.page != null}" name="page" th:value="0"/>
                                 <div class="row g-3 align-items-end">
                                     <div class="col-md-5">
                                         <label for="query" class="form-label fw-medium">Job Title, Company, or Keywords</label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-search"></i></span>
-                                            <input type="text" class="form-control form-control-lg" id="query" name="query" 
-                                                   placeholder="e.g. Software Engineer, Manager, etc." 
+                                            <input type="text" class="form-control form-control-lg" id="query" name="query"
+                                                   placeholder="e.g. Software Engineer, Manager, etc."
                                                    th:value="${param.query}"
                                                    aria-label="Search jobs">
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-4">
                                         <label for="location" class="form-label fw-medium">Location</label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
-                                            <input type="text" class="form-control form-control-lg" id="location" name="location" 
-                                                   th:value="${param.location}" 
+                                            <input type="text" class="form-control form-control-lg" id="location" name="location"
+                                                   th:value="${param.location}"
                                                    placeholder="City, State, or Remote"
                                                    aria-label="Job location">
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-3">
                                         <label for="employmentType" class="form-label fw-medium">Job Type</label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
-                                            <select class="form-select form-control-lg" id="employmentType" name="employmentType" 
+                                            <select class="form-select form-control-lg" id="employmentType" name="employmentType"
                                                     aria-label="Filter by job type">
                                                 <option value="">All Types</option>
-                                                <option th:each="type : ${T(com.job.portal.model.JobType).values()}" 
-                                                        th:value="${type.name()}" 
+                                                <option th:each="type : ${T(com.job.portal.model.JobType).values()}"
+                                                        th:value="${type.name()}"
                                                         th:text="${type.displayName}"
                                                         th:selected="${param.employmentType != null && param.employmentType == type.name()}">
                                                 </option>
                                             </select>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-12">
                                         <div class="d-grid">
                                             <button type="submit" class="btn btn-primary btn-lg">
@@ -151,205 +156,205 @@
                                             </button>
                                         </div>
                                     </div>
+                                </div>
+                        </div>
+
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Job List -->
+                <div th:if="${jobs.empty}" class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                        <h3>No jobs found</h3>
+                        <p class="text-muted">We couldn't find any jobs matching your criteria. Try adjusting your search or filters.</p>
+                        <a th:href="@{/jobs}" class="btn btn-outline-primary">Clear Filters</a>
+                    </div>
+                </div>
+
+                <!-- Job Cards -->
+                <div th:unless="${jobs.empty}" class="row">
+                    <div th:each="job : ${jobs}" class="col-md-6 mb-4">
+                        <div class="card h-100 job-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start mb-2">
+                                    <div class="me-3">
+                                        <div th:if="${job.companyLogo != null}" class="d-flex align-items-center justify-content-center rounded-circle bg-light"
+                                             style="width: 60px; height: 60px; overflow: hidden;">
+                                            <img th:src="${job.companyLogo}" alt="Company Logo" class="img-fluid" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <div th:unless="${job.companyLogo != null}" class="d-flex align-items-center justify-content-center rounded-circle bg-light"
+                                             style="width: 60px; height: 60px;">
+                                            <i class="fas fa-building fa-2x text-muted"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <h5 class="card-title mb-1">
+                                                <a th:href="@{/jobs/{id}(id=${job.id})}" class="text-decoration-none" th:text="${job.title}"></a>
+                                            </h5>
+                                            <span class="job-type"
+                                                  th:with="jobType=${job.employmentType != null ? T(com.job.portal.model.JobType).valueOf(job.employmentType) : null}"
+                                                  th:if="${jobType != null}"
+                                                  th:text="${jobType.displayName}">
+                                                </span>
+                                        </div>
+                                        <div class="job-salary mt-1"
+                                             th:if="${job.salaryMin != null or job.salaryMax != null}">
+                                            <i class="fas fa-money-bill-wave me-1"></i>
+                                            <span th:if="${job.salaryMin != null}"
+                                                  th:with="currencySymbol=${job.salaryCurrency == 'USD' ? '$' :
+                                                                 job.salaryCurrency == 'EUR' ? '€' : 
+                                                                 job.salaryCurrency == 'GBP' ? '£' : job.salaryCurrency + ' '}"
+                                                  th:text="${currencySymbol} + ${#numbers.formatDecimal(job.salaryMin, 1, 2)}">
+                                                </span>
+                                            <span th:if="${job.salaryMax != null}"
+                                                  th:with="currencySymbol=${job.salaryCurrency == 'USD' ? '$' :
+                                                                 job.salaryCurrency == 'EUR' ? '€' : 
+                                                                 job.salaryCurrency == 'GBP' ? '£' : job.salaryCurrency + ' '}"
+                                                  th:text="' - ' + currencySymbol + ${#numbers.formatDecimal(job.salaryMax, 1, 2)}">
+                                                </span>
+                                        </div>
                                     </div>
                                 </div>
-
-                            </form>
-                        </div>
-                    </div>
-                    
-                    <!-- Job List -->
-                    <div th:if="${jobs.empty}" class="card">
-                        <div class="card-body text-center py-5">
-                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
-                            <h3>No jobs found</h3>
-                            <p class="text-muted">We couldn't find any jobs matching your criteria. Try adjusting your search or filters.</p>
-                            <a th:href="@{/jobs}" class="btn btn-outline-primary">Clear Filters</a>
-                        </div>
-                    </div>
-                    
-                    <!-- Job Cards -->
-                    <div th:unless="${jobs.empty}" class="row">
-                        <div th:each="job : ${jobs}" class="col-md-6 mb-4">
-                            <div class="card h-100 job-card">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-start mb-2">
-                                        <div class="me-3">
-                                            <div th:if="${job.companyLogo != null}" class="d-flex align-items-center justify-content-center rounded-circle bg-light" style="width: 60px; height: 60px; overflow: hidden;">
-                                                <img th:src="${job.companyLogo}" alt="Company Logo" class="img-fluid" style="width: 100%; height: 100%; object-fit: cover;">
-                                            </div>
-                                            <div th:unless="${job.companyLogo != null}" class="d-flex align-items-center justify-content-center rounded-circle bg-light" style="width: 60px; height: 60px;">
-                                                <i class="fas fa-building fa-2x text-muted"></i>
-                                            </div>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <h5 class="card-title mb-1">
-                                                    <a th:href="@{/jobs/{id}(id=${job.id})}" class="text-decoration-none" th:text="${job.title}"></a>
-                                                </h5>
-                                                <span class="job-type" 
-                                                      th:with="jobType=${job.employmentType != null ? T(com.job.portal.model.JobType).valueOf(job.employmentType) : null}"
-                                                      th:if="${jobType != null}"
-                                                      th:text="${jobType.displayName}">
-                                                </span>
-                                            </div>
-                                            <div class="job-salary mt-1" 
-                                                 th:if="${job.salaryMin != null or job.salaryMax != null}">
-                                                <i class="fas fa-money-bill-wave me-1"></i>
-                                                <span th:if="${job.salaryMin != null}" 
-                                                      th:with="currencySymbol=${job.salaryCurrency == 'USD' ? '$' : 
-                                                                 job.salaryCurrency == 'EUR' ? '€' : 
-                                                                 job.salaryCurrency == 'GBP' ? '£' : job.salaryCurrency + ' '}"
-                                                      th:text="${currencySymbol} + ${#numbers.formatDecimal(job.salaryMin, 1, 2)}">
-                                                </span>
-                                                <span th:if="${job.salaryMax != null}" 
-                                                      th:with="currencySymbol=${job.salaryCurrency == 'USD' ? '$' : 
-                                                                 job.salaryCurrency == 'EUR' ? '€' : 
-                                                                 job.salaryCurrency == 'GBP' ? '£' : job.salaryCurrency + ' '}"
-                                                      th:text="' - ' + currencySymbol + ${#numbers.formatDecimal(job.salaryMax, 1, 2)}">
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
                                 <p class="text-muted mb-2">
                                     <i class="fas fa-map-marker-alt me-1"></i>
                                     <span th:text="${job.location}"></span>
                                     <span th:if="${job.isRemote}" class="ms-2">• Remote</span>
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center">
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <template th:if="${not #lists.isEmpty(job.skillsRequired)}">
-                                                <span th:each="skill,iter : ${job.skillsRequired}" 
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <template th:if="${not #lists.isEmpty(job.skillsRequired)}">
+                                                <span th:each="skill,iter : ${job.skillsRequired}"
                                                       th:if="${iter.index < 3}"
                                                       class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
                                                     <span th:text="${skill}"></span>
                                                 </span>
-                                                <span th:if="${job.skillsRequired.size() > 3}" 
-                                                      class="badge bg-light text-muted align-self-center">
+                                            <span th:if="${job.skillsRequired.size() > 3}"
+                                                  class="badge bg-light text-muted align-self-center">
                                                     +<span th:text="${job.skillsRequired.size() - 3}"></span> more
                                                 </span>
-                                            </template>
-                                        </div>
-                                        </div>
+                                        </template>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <!-- Pagination -->
-                    <nav th:if="${!jobs.empty && totalPages > 1}" aria-label="Page navigation" class="mt-4">
-                        <ul class="pagination justify-content-center">
-                            <!-- Previous Page Link -->
-                            <li class="page-item" th:classappend="${page == 0} ? 'disabled' : ''">
-                                <a class="page-link" th:if="${page > 0}" th:href="@{|/jobs?page=${page - 1}&query=${param.query != null ? param.query[0] : ''}&location=${param.location != null ? param.location[0] : ''}&jobType=${param.jobType != null ? param.jobType[0] : ''}|">
-                                   th:if="${page > 0}"
-                                   th:href="@{|/jobs?page=${page - 1}&query=${param.query != null ? param.query[0] : ''}&location=${param.location != null ? param.location[0] : ''}&jobType=${param.jobType != null ? param.jobType[0] : ''}|}">
-                                    <i class="fas fa-chevron-left me-1"></i> Previous
-                                </a>
-                                <span class="page-link" th:unless="${page > 0}">
-                                    <i class="fas fa-chevron-left me-1"></i> Previous
-                                </span>
-                            </li>
-                            
-
-                            <!-- Next Page Link -->
-                            <li class="page-item" th:classappend="${page + 1 >= totalPages} ? 'disabled' : ''">
-                                <a class="page-link" 
-                                   th:if="${page < totalPages - 1}"
-                                   th:href="@{|/jobs?page=${page + 1}&query=${param.query != null ? param.query[0] : ''}&location=${param.location != null ? param.location[0] : ''}&jobType=${param.jobType != null ? param.jobType[0] : ''}|}">
-                                    Next <i class="fas fa-chevron-right ms-1"></i>
-                                </a>
-                                <span class="page-link" th:unless="${page < totalPages - 1}">
-                                    Next <i class="fas fa-chevron-right ms-1"></i>
-                                </span>
-                        </ul>
-                    </nav>
                 </div>
             </div>
-        </div>
-        </div>
-    </main>
-    
-    <!-- Simple Footer -->
-    <footer class="bg-light py-4 mt-5">
-        <div class="container text-center">
-            <p class="mb-0 text-muted">&copy; 2023 TalentTrove. All rights reserved.</p>
-        </div>
-    </footer>
+            <!-- Pagination -->
+            <nav th:if="${!jobs.empty && totalPages > 1}" aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <!-- Previous Page Link -->
+                    <li class="page-item" th:classappend="${page == 0} ? 'disabled' : ''">
+                        <a class="page-link"
+                           th:if="${page > 0}"
+                           th:href="@{|/jobs?page=${page - 1}&query=${param.query != null ? param.query[0] : ''}&location=${param.location != null ? param.location[0] : ''}&jobType=${param.jobType != null ? param.jobType[0] : ''}|">
+                            <i class="fas fa-chevron-left me-1"></i> Previous
+                        </a>
+                        <span class="page-link" th:unless="${page > 0}">
+                                    <i class="fas fa-chevron-left me-1"></i> Previous
+                                </span>
+                    </li>
 
-    <!-- Bootstrap JS and dependencies -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Form Validation -->
-    <script>
-        // Self-executing function to avoid global scope pollution
-        (function() {
-            'use strict';
-            
-            // Fetch the search form
-            const searchForm = document.getElementById('searchForm');
-            const searchQuery = document.getElementById('searchQuery');
-            
-            // Only proceed if the form exists on the page
-            if (searchForm) {
-                // Prevent form submission if validation fails
-                searchForm.addEventListener('submit', function(event) {
-                    // Check if the form is valid
-                    if (!searchForm.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
+
+                    <!-- Next Page Link -->
+                    <li class="page-item" th:classappend="${page + 1 >= totalPages} ? 'disabled' : ''">
+                        <a class="page-link"
+                           th:if="${page < totalPages - 1}"
+                           th:href="@{|/jobs?page=${page + 1}&query=${param.query != null ? param.query[0] : ''}&location=${param.location != null ? param.location[0] : ''}&jobType=${param.jobType != null ? param.jobType[0] : ''}|}">
+                            Next <i class="fas fa-chevron-right ms-1"></i>
+                        </a>
+                        <span class="page-link" th:unless="${page < totalPages - 1}">
+                                    Next <i class="fas fa-chevron-right ms-1"></i>
+                                </span>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+
+<!-- Simple Footer -->
+<footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-0 text-muted">&copy; 2023 TalentTrove. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Form Validation -->
+<script>
+    // Self-executing function to avoid global scope pollution
+    (function() {
+        'use strict';
+
+        // Fetch the search form
+        const searchForm = document.getElementById('searchForm');
+        const searchQuery = document.getElementById('searchQuery');
+
+        // Only proceed if the form exists on the page
+        if (searchForm) {
+            // Prevent form submission if validation fails
+            searchForm.addEventListener('submit', function(event) {
+                // Check if the form is valid
+                if (!searchForm.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                // Add was-validated class to show validation messages
+                searchForm.classList.add('was-validated');
+
+                // If search query is too short, focus on it
+                if (searchQuery && searchQuery.validity.tooShort) {
+                    searchQuery.focus();
+                }
+            }, false);
+
+            // Add input event listener to the search query field
+            if (searchQuery) {
+                searchQuery.addEventListener('input', function() {
+                    // Remove error state when user starts typing
+                    if (searchQuery.validity.valid) {
+                        searchQuery.classList.remove('is-invalid');
                     }
-                    
-                    // Add was-validated class to show validation messages
-                    searchForm.classList.add('was-validated');
-                    
-                    // If search query is too short, focus on it
-                    if (searchQuery && searchQuery.validity.tooShort) {
-                        searchQuery.focus();
-                    }
-                }, false);
-                
-                // Add input event listener to the search query field
-                if (searchQuery) {
-                    searchQuery.addEventListener('input', function() {
-                        // Remove error state when user starts typing
-                        if (searchQuery.validity.valid) {
-                            searchQuery.classList.remove('is-invalid');
-                        }
-                    });
-                }
-                
-                // Add custom validation for the search query
-                if (searchQuery) {
-                    searchQuery.addEventListener('invalid', function() {
-                        if (searchQuery.validity.valueMissing) {
-                            searchQuery.setCustomValidity('Please enter a search term');
-                        } else if (searchQuery.validity.tooShort) {
-                            searchQuery.setCustomValidity('Search term must be at least 3 characters long');
-                        } else {
-                            searchQuery.setCustomValidity('');
-                        }
-                    });
-                    
-                    // Clear custom validity when user starts typing
-                    searchQuery.addEventListener('input', function() {
-                        searchQuery.setCustomValidity('');
-                    });
-                }
-                
-                // Handle form reset
-                const resetButton = searchForm.querySelector('button[type="reset"]');
-                if (resetButton) {
-                    resetButton.addEventListener('click', function() {
-                        // Remove validation states when form is reset
-                        searchForm.classList.remove('was-validated');
-                        if (searchQuery) {
-                            searchQuery.classList.remove('is-invalid');
-                        }
-                    });
-                }
+                });
             }
-        })();
-    </script>
+
+            // Add custom validation for the search query
+            if (searchQuery) {
+                searchQuery.addEventListener('invalid', function() {
+                    if (searchQuery.validity.valueMissing) {
+                        searchQuery.setCustomValidity('Please enter a search term');
+                    } else if (searchQuery.validity.tooShort) {
+                        searchQuery.setCustomValidity('Search term must be at least 3 characters long');
+                    } else {
+                        searchQuery.setCustomValidity('');
+                    }
+                });
+
+                // Clear custom validity when user starts typing
+                searchQuery.addEventListener('input', function() {
+                    searchQuery.setCustomValidity('');
+                });
+            }
+
+            // Handle form reset
+            const resetButton = searchForm.querySelector('button[type="reset"]');
+            if (resetButton) {
+                resetButton.addEventListener('click', function() {
+                    // Remove validation states when form is reset
+                    searchForm.classList.remove('was-validated');
+                    if (searchQuery) {
+                        searchQuery.classList.remove('is-invalid');
+                    }
+                });
+            }
+        }
+    })();
+</script>
 </body>
 </html>

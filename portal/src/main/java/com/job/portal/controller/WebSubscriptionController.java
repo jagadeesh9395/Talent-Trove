@@ -5,8 +5,6 @@ import com.job.portal.model.ExperienceLevel;
 import com.job.portal.model.JobType;
 import com.job.portal.model.NotificationFrequency;
 import com.job.portal.service.SubscriptionService;
-import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,10 +15,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/subscriptions")
 public class WebSubscriptionController {
 
-
     private final SubscriptionService subscriptionService;
 
-    @Autowired
     public WebSubscriptionController(SubscriptionService subscriptionService) {
         this.subscriptionService = subscriptionService;
     }
@@ -29,71 +25,63 @@ public class WebSubscriptionController {
     public String showSubscriptionForm(Model model) {
         if (!model.containsAttribute("subscriptionDto")) {
             SubscriptionDto subscriptionDto = new SubscriptionDto();
-            subscriptionDto.setFrequency(String.valueOf(NotificationFrequency.DAILY));
+            subscriptionDto.setFrequency(NotificationFrequency.DAILY.name());
             model.addAttribute("subscriptionDto", subscriptionDto);
         }
 
         model.addAttribute("jobTypes", JobType.values());
         model.addAttribute("experienceLevels", ExperienceLevel.values());
         model.addAttribute("frequencies", NotificationFrequency.values());
-
         return "subscription/subscribe";
     }
 
     @PostMapping
     public String createSubscription(
-            @Valid @ModelAttribute("subscriptionDto") SubscriptionDto subscriptionDto,
+            @ModelAttribute("subscriptionDto") SubscriptionDto subscriptionDto,
             BindingResult result,
             RedirectAttributes redirectAttributes) {
 
+        System.out.println("Form submitted with data: " + subscriptionDto);
+
+        // Basic validation
+        if (subscriptionDto.getEmail() == null || subscriptionDto.getEmail().trim().isEmpty()) {
+            result.rejectValue("email", "email.required", "Email is required");
+        } else if (!subscriptionDto.getEmail().contains("@")) {
+            result.rejectValue("email", "email.invalid", "Please enter a valid email address");
+        }
+
+        if (subscriptionDto.getName() == null || subscriptionDto.getName().trim().isEmpty()) {
+            result.rejectValue("name", "name.required", "Name is required");
+        }
+
         if (result.hasErrors()) {
+            System.out.println("Form has errors: " + result.getAllErrors());
+            result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.subscriptionDto", result);
             redirectAttributes.addFlashAttribute("subscriptionDto", subscriptionDto);
             return "redirect:/subscriptions/new";
         }
 
         try {
+            // Set default frequency if not set
+            if (subscriptionDto.getFrequency() == null) {
+                subscriptionDto.setFrequency(NotificationFrequency.DAILY.name());
+            }
+
             subscriptionService.createSubscription(subscriptionDto);
-            redirectAttributes.addFlashAttribute("successMessage", "Your subscription has been created successfully! Please check your email to verify your subscription.");
+            redirectAttributes.addFlashAttribute("successMessage", "Your job alert has been created successfully!");
             return "redirect:/subscriptions/confirmation";
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An error occurred while creating your subscription. Please try again.");
+            System.err.println("Error creating subscription: " + e.getMessage());
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", "An error occurred: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("subscriptionDto", subscriptionDto);
             return "redirect:/subscriptions/new";
         }
-    }
-
-    @GetMapping("/verify")
-    public String verifySubscription(
-            @RequestParam String token,
-            RedirectAttributes redirectAttributes) {
-
-        try {
-            subscriptionService.verifySubscription(token);
-            redirectAttributes.addFlashAttribute("successMessage", "Your email has been verified successfully! You will now receive job alerts based on your preferences.");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Invalid or expired verification link. Please try subscribing again.");
-        }
-
-        return "redirect:/subscriptions/confirmation";
     }
 
     @GetMapping("/confirmation")
     public String showConfirmationPage() {
         return "subscription/confirmation";
-    }
-
-    @GetMapping("/unsubscribe")
-    public String unsubscribe(
-            @RequestParam String token,
-            RedirectAttributes redirectAttributes) {
-
-        try {
-            subscriptionService.unsubscribe(token);
-            redirectAttributes.addFlashAttribute("successMessage", "You have been successfully unsubscribed from job alerts.");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Invalid or expired unsubscribe link.");
-        }
-
-        return "redirect:/subscriptions/confirmation";
     }
 }

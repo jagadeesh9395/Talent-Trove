@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Trove</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/orange-avenue');
+        .brand-title {
+            font-family: 'Orange Avenue DEMO Regular', 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+        @font-face {
+            font-family: 'Mollani';
+            src: url('https://db.onlinewebfonts.com/t/1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c.woff2') format('woff2'),
+                 url('https://db.onlinewebfonts.com/t/1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-3 mb-3 brand-title">Talent Trove</h1>
+                <p class="lead mb-4" style="font-family: 'Mollani', sans-serif; font-size: 1.5rem;">Treasure of Job Opportunities</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}" 
+      data-layout-title="Subscription Confirmation | Job Portal">
+<head>
+    <title>Subscription Confirmation | Job Portal</title>
+    <th:block layout:fragment="styles">
+    <style>
+        /* Page-specific styles */
+    </style>
+    </th:block>
+</head>
+<body>
+    <div layout:fragment="content">
+    <!-- Main content will be inserted here -->
+    <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Confirmation | Job Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-primary: 'Inter', sans-serif;
+            --font-secondary: 'Playfair Display', serif;
+            --color-primary: #2563eb;
+            --color-success: #10b981;
+            --color-danger: #ef4444;
+            --color-text: #1f2937;
+            --color-light: #f9fafb;
+        }
+        
+        body {
+            background-color: var(--color-light);
+            font-family: var(--font-primary);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+        
+        .confirmation-card {
+            max-width: 600px;
+            margin: 5rem auto;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            background: white;
+        }
+        
+        .card-body {
+            padding: 3rem;
+        }
+        
+        h2 {
+            font-family: var(--font-secondary);
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 1.5rem;
+        }
+        
+        .icon-success {
+            font-size: 4.5rem;
+            color: var(--color-success);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .icon-success:hover {
+            transform: scale(1.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--color-primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+        
+        .btn-outline-secondary {
+            border: 1px solid #d1d5db;
+            color: var(--color-text);
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+            color: var(--color-text);
+            transform: translateY(-2px);
+        }
+        
+        .lead {
+            font-size: 1.15rem;
+            color: #4b5563;
+            margin-bottom: 2.5rem;
+        }
+        
+        .text-danger {
+            color: var(--color-danger) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card confirmation-card">
+            <div class="card-body p-5 text-center">
+                <!-- Success Message -->
+                <div th:if="${successMessage}" class="mb-4">
+                    <div class="icon-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2 class="mb-3">Success!</h2>
+                    <p class="lead" th:text="${successMessage}">Your subscription has been created successfully!</p>
+                </div>
+                
+                <!-- Error Message -->
+                <div th:if="${errorMessage}" class="mb-4">
+                    <div class="icon-success text-danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h2 class="mb-3">Oops!</h2>
+                    <p class="lead text-danger" th:text="${errorMessage}">An error occurred while processing your request.</p>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="/" class="btn btn-primary btn-lg px-4 me-3">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                    <a href="/subscriptions/new" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="fas fa-bell me-2"></i>Create Another Alert
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add smooth scrolling to all links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Add animation to the card on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.querySelector('.confirmation-card');
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                
+                // Trigger reflow
+                void card.offsetWidth;
+                
+                // Animate in
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }
+        });
+    </script>
+</body>
+</html>
+
+    </div>
+    
+    <th:block layout:fragment="scripts">
+        <!-- Page-specific scripts will be inserted here -->
+    </th:block>
+</body>
+</html>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0 text-muted">&copy; 2023 TalentTrove. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

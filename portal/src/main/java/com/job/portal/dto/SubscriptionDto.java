@@ -30,6 +30,7 @@ public class SubscriptionDto {
     private Double minSalary;
     private Double maxSalary;
     private String frequency; // DAILY, WEEKLY, INSTANT
+    private String experienceLevel; // Storing the selected experience level
     private Boolean isActive;
     private Boolean isVerified;
     private String verificationToken;
@@ -51,6 +52,7 @@ public class SubscriptionDto {
                 .minSalary(subscription.getMinSalary())
                 .maxSalary(subscription.getMaxSalary())
                 .frequency(subscription.getFrequency() != null ? subscription.getFrequency() : "DAILY")
+                .experienceLevel(subscription.getExperienceLevel())
                 .isActive(subscription.getIsActive())
                 .isVerified(subscription.getIsVerified())
                 .verificationToken(subscription.getVerificationToken())
@@ -69,6 +71,7 @@ public class SubscriptionDto {
                 .minSalary(this.minSalary)
                 .maxSalary(this.maxSalary)
                 .frequency(this.frequency)
+                .experienceLevel(this.experienceLevel)
                 .isActive(this.isActive != null ? this.isActive : true)
                 .isVerified(this.isVerified != null ? this.isVerified : false)
                 .verificationToken(this.verificationToken)

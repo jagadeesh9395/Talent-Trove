@@ -8,7 +8,7 @@ public interface EmailService {
     
     void sendVerificationEmail(String to, String verificationLink);
     
-    void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobUrl);
+    void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobDescription, String jobUrl);
     
     void sendSubscriptionConfirmation(String to, String recipientName);
     

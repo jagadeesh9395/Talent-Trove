@@ -31,6 +31,7 @@ public class Subscription {
     private Double minSalary;
     private Double maxSalary;
     private String frequency; // DAILY, WEEKLY, INSTANT
+    private String experienceLevel; // Storing the selected experience level
     private Boolean isActive;
     private String verificationToken;
     private Boolean isVerified;
