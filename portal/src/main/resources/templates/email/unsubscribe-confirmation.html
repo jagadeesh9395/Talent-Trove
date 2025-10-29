@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Unsubscribed - Talent Trove</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; padding: 20px 0; border-bottom: 1px solid #eee; }
+        .content { padding: 20px 0; }
+        .button {
+            display: inline-block; padding: 10px 20px; background-color: #4361ee; 
+            color: white; text-decoration: none; border-radius: 4px; margin: 15px 0;
+        }
+        .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; font-size: 12px; color: #777; }
+        .highlight-box { 
+            background-color: #f9f9f9; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin: 20px 0;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>You've Been Unsubscribed</h2>
+        <p>We're sorry to see you go</p>
+    </div>
+    
+    <div class="content">
+        <p>Hello <span th:text="${recipientName}">there</span>,</p>
+        
+        <div class="highlight-box">
+            <p style="margin-top: 0;">You have been successfully unsubscribed from job alerts.</p>
+            <p>We've removed <strong th:text="${email}"></strong> from our mailing list and you won't receive any further job alerts from us.</p>
+        </div>
+        
+        <p>We're sorry to see you go. If this was a mistake or you changed your mind, you can resubscribe at any time.</p>
+        
+        <div style="text-align: center; margin: 25px 0;">
+            <a th:href="${baseUrl + '/subscriptions/new'}" class="button">Resubscribe to Job Alerts</a>
+        </div>
+        
+        <p>Or, if you'd like to provide feedback about why you're unsubscribing, we'd appreciate hearing from you at <a href="mailto:feedback@jobportal.com">feedback@jobportal.com</a>.</p>
+        
+        <p>Best regards,<br>The Talent Trove Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>© 2023 Talent Trove. All rights reserved.</p>
+        <p>This email confirms that you've been unsubscribed from our job alerts.</p>
+    </div>
+</body>
+</html>

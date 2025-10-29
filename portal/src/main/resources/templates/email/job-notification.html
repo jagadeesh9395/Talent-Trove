@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New Job Alert - Job Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #f72585;
+            --success: #06d6a0;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f5f7ff;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .email-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        
+        .email-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .email-body {
+            padding: 2rem;
+            color: #4a4a4a;
+        }
+        
+        .job-card {
+            border: 1px solid #e9ecef;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .job-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .job-title {
+            color: var(--dark);
+            margin: 0 0 1rem 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.875rem 2rem;
+            background: var(--primary);
+            color: white !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin: 1rem 0;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .verification-link {
+            word-break: break-all;
+            background: var(--light-gray);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            font-size: 0.875rem;
+            margin: 1.5rem 0;
+            color: var(--dark);
+            display: block;
+            text-align: center;
+            font-family: monospace;
+        }
+        
+        .divider {
+            height: 1px;
+            background-color: var(--light-gray);
+            margin: 1.5rem 0;
+            border: none;
+        }
+        
+        .text-muted {
+            color: var(--gray) !important;
+        }
+        
+        .email-footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            background-color: #f8f9fa;
+            color: var(--gray);
+            font-size: 0.8125rem;
+            border-top: 1px solid var(--light-gray);
+            line-height: 1.6;
+        }
+        
+        .email-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .email-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer-divider {
+            color: var(--light-gray);
+            margin: 0 0.5rem;
+        }
+        
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                margin: 0 10px;
+            }
+            
+            .email-header {
+                padding: 2rem 1rem;
+            }
+            
+            .email-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .email-body {
+                padding: 1.5rem 1rem;
+            }
+            
+            .job-card {
+                padding: 1.5rem;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 1rem;
+                margin: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1><i class="fas fa-bell me-2"></i> New Job Alert</h1>
+            <p>We found a great match for you!</p>
+        </div>
+        
+        <div class="email-body">
+            <p>Hello <strong th:text="${recipientName}">there</strong>,</p>
+            <p>We found a new job opportunity that matches your profile and preferences. Check it out below!</p>
+            
+            <div class="job-card">
+                <h3 class="job-title" th:text="${jobTitle}">Job Title</h3>
+                
+                <div style="text-align: center; margin: 2rem 0;">
+                    <a th:href="${jobUrl}" class="btn">
+                        <i class="fas fa-eye me-1"></i> View Job Details
+                    </a>
+                    <a th:href="${jobUrl + '/apply'}" class="btn" style="background: var(--success); margin-left: 0.75rem;">
+                        <i class="fas fa-paper-plane me-1"></i> Apply Now
+                    </a>
+                </div>
+                
+                <p class="text-muted" style="text-align: center; margin: 1.5rem 0 0.5rem;">
+                    Or copy and paste this link into your browser:
+                </p>
+                <a th:href="${jobUrl}" class="verification-link" th:text="${jobUrl}"></a>
+                
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed var(--light-gray);">
+                    <p style="margin: 0 0 1rem 0; color: var(--gray); font-size: 0.9375rem;">
+                        <i class="fas fa-info-circle me-1" style="color: var(--primary);"></i>
+                        This job was matched based on your profile and saved preferences.
+                    </p>
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
+                        <a th:href="${baseUrl + '/profile'}" style="color: var(--primary); text-decoration: none; font-weight: 500; font-size: 0.9375rem;">
+                            <i class="fas fa-user-edit me-1"></i> Update Profile
+                        </a>
+                        <span style="color: var(--light-gray);">•</span>
+                        <a th:href="${baseUrl + '/subscriptions/manage'}" style="color: var(--primary); text-decoration: none; font-weight: 500; font-size: 0.9375rem;">
+                            <i class="fas fa-sliders-h me-1"></i> Manage Alerts
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin: 2.5rem 0 1.5rem;">
+                <p style="margin: 0 0 1.5rem 0; font-size: 0.9375rem; color: var(--gray);">
+                    <i class="fas fa-lightbulb me-1" style="color: var(--primary);"></i>
+                    <strong>Tip:</strong> Keep your profile updated to receive the most relevant job matches.
+                </p>
+                
+                <a th:href="${baseUrl + '/jobs'}" style="display: inline-block; color: var(--primary); font-weight: 500; text-decoration: none; font-size: 0.9375rem;">
+                    <i class="fas fa-search me-1"></i> Browse all jobs
+                </a>
+            </div>
+            
+            <p style="margin: 2rem 0 0 0;">Best regards,<br><strong>The Talent Trove Team</strong></p>
+        </div>
+        
+        <div class="email-footer">
+            <p style="margin: 0 0 0.5rem 0;">© 2023 Talent Trove. All rights reserved.</p>
+            <p style="margin: 0 0 0.5rem 0;">
+                This email was sent to <a href="mailto:{{recipient-email}}" th:href="'mailto:' + ${to}" th:text="${to}">user@example.com</a> 
+                because you subscribed to job alerts on our platform.
+            </p>
+            <p style="margin: 0;">
+                <a th:href="${baseUrl + '/unsubscribe?email=' + to}">
+                    <i class="fas fa-ban me-1"></i> Unsubscribe from these notifications
+                </a>
+                <span class="footer-divider">•</span>
+                <a th:href="${baseUrl + '/subscriptions/manage'}">
+                    <i class="fas fa-cog me-1"></i> Manage preferences
+                </a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job - Talent Trove</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --secondary: #6b7280;
+            --light: #f9fafb;
+            --dark: #111827;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 0.5rem;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+        
+        .form-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .form-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .form-section {
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: #fff;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .section-title i {
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.15);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            padding: 0.6rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .btn-outline-secondary {
+            padding: 0.6rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #f9fafb;
+            color: var(--dark);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .input-group-text {
+            background-color: var(--light);
+            border-color: var(--border);
+        }
+        
+        .select2-container--default .select2-selection--multiple {
+            min-height: 38px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+        
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: var(--primary-light);
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+            padding: 0 8px;
+        }
+        
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: var(--primary);
+            margin-right: 5px;
+        }
+        
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: var(--primary-hover);
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .form-section {
+                padding: 1rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+            :root {
+                --primary: #4f46e5;
+                --primary-hover: #4338ca;
+                --primary-light: #eef2ff;
+                --secondary: #6b7280;
+                --light: #f9fafb;
+                --dark: #111827;
+                --border: #e5e7eb;
+                --success: #10b981;
+                --danger: #ef4444;
+                --radius: 0.5rem;
+                --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                --transition: all 0.2s ease-in-out;
+            }
+            
+            body {
+                background-color: #f8fafc;
+                color: #1f2937;
+                line-height: 1.6;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                padding: 1rem;
+            }
+            
+            .form-container {
+                max-width: 1000px;
+                margin: 2rem auto;
+                background: white;
+                border-radius: var(--radius);
+                box-shadow: var(--shadow);
+                overflow: hidden;
+                border: 1px solid var(--border);
+            }
+            
+            .form-header {
+                background: linear-gradient(135deg, var(--primary), #6366f1);
+                color: white;
+                padding: 2rem;
+                text-align: center;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+                border-bottom: 1px solid var(--border);
+            }
+            
+            .form-section:last-child {
+                border-bottom: none;
+            }
+            
+            .section-title {
+                color: var(--primary);
+                font-size: 1.25rem;
+                font-weight: 600;
+                margin-bottom: 1.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            
+            .form-label {
+                font-weight: 500;
+                color: #374151;
+                margin-bottom: 0.5rem;
+                display: block;
+            }
+            
+            .form-control, .form-select, .form-textarea {
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 0.6rem 1rem;
+                width: 100%;
+                transition: var(--transition);
+                background-color: #fff;
+            }
+            
+            .form-control:focus, .form-select:focus, .form-textarea:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+                outline: none;
+            }
+            
+            .input-group {
+                position: relative;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: stretch;
+                width: 100%;
+            }
+            
+            .input-group-text {
+                display: flex;
+                align-items: center;
+                padding: 0.6rem 1rem;
+                font-size: 1rem;
+                font-weight: 400;
+                line-height: 1.5;
+                color: #6b7280;
+                text-align: center;
+                white-space: nowrap;
+                background-color: #f9fafb;
+                border: 1px solid #e5e7eb;
+                border-radius: 0.375rem 0 0 0.375rem;
+            }
+            
+            .input-group .form-control {
+                position: relative;
+                flex: 1 1 auto;
+                width: 1%;
+                min-width: 0;
+                border-top-left-radius: 0;
+                border-bottom-left-radius: 0;
+            }
+            
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.6rem 1.25rem;
+                border-radius: var(--radius);
+                font-weight: 500;
+                text-align: center;
+                white-space: nowrap;
+                transition: var(--transition);
+                cursor: pointer;
+                border: 1px solid transparent;
+            }
+            
+            .btn-primary {
+                background-color: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+            
+            .btn-primary:hover {
+                background-color: var(--primary-hover);
+                border-color: var(--primary-hover);
+                transform: translateY(-1px);
+            }
+            
+            .btn-outline-secondary {
+                background-color: transparent;
+                color: var(--secondary);
+                border-color: var(--border);
+            }
+            
+            .btn-outline-secondary:hover {
+                background-color: #f9fafb;
+                color: var(--dark);
+            }
+            
+            .form-text {
+                color: #6b7280;
+                font-size: 0.875rem;
+                margin-top: 0.25rem;
+            }
+            
+            .invalid-feedback {
+                color: var(--danger);
+                font-size: 0.875rem;
+                margin-top: 0.25rem;
+            }
+            
+            .form-check-input {
+                width: 1.25em;
+                height: 1.25em;
+                margin-top: 0;
+                vertical-align: top;
+                background-color: #fff;
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: contain;
+                border: 1px solid #d1d5db;
+                appearance: none;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+                transition: background-color 0.15s ease-in-out, background-position 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            }
+            
+            .form-check-input:checked {
+                background-color: var(--primary);
+                border-color: var(--primary);
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e");
+            }
+            
+            .form-check-label {
+                cursor: pointer;
+                margin-bottom: 0;
+            }
+            
+            .form-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1rem;
+                justify-content: flex-end;
+                padding: 1.5rem;
+                background-color: #f9fafb;
+                border-top: 1px solid var(--border);
+            }
+            
+            @media (max-width: 768px) {
+                .form-container {
+                    margin: 1rem;
+                    border-radius: 0.5rem;
+                }
+                
+                .form-header {
+                    padding: 1.5rem 1rem;
+                }
+                
+                .form-section {
+                    padding: 1.25rem;
+                }
+                
+                .form-actions {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                }
+                
+                .btn {
+                    width: 100%;
+                }
+            }
+        </style>
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <!-- Success/Error Messages -->
+        <div class="container mt-4">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <!-- Form Header -->
+            <div class="form-header">
+                <h2 style="margin: 0; font-weight: 700;">Post a New Job</h2>
+                <p style="margin: 0.5rem 0 0; opacity: 0.9;">Fill in the details below to post your job listing</p>
+            </div>
+
+            <!-- Main Form -->
+            <form id="jobForm" th:action="@{/jobs/post}" th:object="${job}" method="post" class="needs-validation" novalidate>
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Basic Information</span>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <!-- Job Title -->
+                        <div class="col-md-12">
+                            <label for="title" class="form-label">Job Title <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                                <input type="text" class="form-control" id="title" th:field="*{title}" 
+                                       placeholder="e.g. Senior Software Engineer" required>
+                            </div>
+                            <div class="invalid-feedback">Please provide a job title.</div>
+                        </div>
+                        
+                        <!-- Company Name -->
+                        <div class="col-md-6">
+                            <label for="companyName" class="form-label">Company Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-building"></i></span>
+                                <input type="text" class="form-control" id="companyName" th:field="*{companyName}" 
+                                       placeholder="Your company name" required>
+                            </div>
+                            <div class="invalid-feedback">Please provide a company name.</div>
+                        </div>
+                        
+                        <!-- Location -->
+                        <div class="col-md-6">
+                            <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                <input type="text" class="form-control" id="location" th:field="*{location}" 
+                                       placeholder="e.g. New York, NY or Remote" required>
+                            </div>
+                            <div class="invalid-feedback">Please provide a location.</div>
+                        </div>
+                        
+                        <!-- Employment Type -->
+                        <div class="col-md-6">
+                            <label for="employmentType" class="form-label">Employment Type <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                                <select class="form-select" id="employmentType" th:field="*{employmentType}" required>
+                                    <option value="" disabled selected>Select employment type</option>
+                                    <option value="FULL_TIME">Full-time</option>
+                                    <option value="PART_TIME">Part-time</option>
+                                    <option value="CONTRACT">Contract</option>
+                                    <option value="TEMPORARY">Temporary</option>
+                                    <option value="INTERNSHIP">Internship</option>
+                                    <option value="FREELANCE">Freelance</option>
+                                </select>
+                            </div>
+                            <div class="invalid-feedback">Please select an employment type.</div>
+                        </div>
+                        
+                        <!-- Experience Level -->
+                        <div class="col-md-6">
+                            <label for="experienceLevel" class="form-label">Experience Level</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-chart-line"></i></span>
+                                <select class="form-select" id="experienceLevel" th:field="*{experienceLevel}">
+                                    <option value="" selected>Select experience level</option>
+                                    <option value="ENTRY_LEVEL">Entry Level (0-2 years)</option>
+                                    <option value="MID_LEVEL">Mid Level (2-5 years)</option>
+                                    <option value="SENIOR_LEVEL">Senior Level (5+ years)</option>
+                                    <option value="LEAD">Lead/Manager</option>
+                                    <option value="EXECUTIVE">Executive</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Remote Work -->
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="isRemote" th:field="*{isRemote}">
+                                <label class="form-check-label" for="isRemote">
+                                    This is a remote position
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Job Details -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Job Details</span>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <!-- Job Description -->
+                        <div class="col-12">
+                            <label for="description" class="form-label">Job Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="description" th:field="*{description}" 
+                                     rows="5" placeholder="Detailed job description including key responsibilities and day-to-day activities" 
+                                     required></textarea>
+                            <div class="form-text">Describe the responsibilities, required skills, and day-to-day activities of this position.</div>
+                            <div class="invalid-feedback">Please provide a job description.</div>
+                        </div>
+                        
+                        <!-- Skills Required -->
+                        <div class="col-12">
+                            <label for="skillsRequired" class="form-label">Required Skills</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-code"></i></span>
+                                <input type="text" class="form-control" id="skillsRequired" 
+                                       placeholder="e.g. Java, Spring Boot, React" 
+                                       th:field="*{skillsRequired}">
+                            </div>
+                            <div class="form-text">Add skills separated by commas</div>
+                        </div>
+                        
+                        <!-- Salary Range -->
+                        <div class="col-12">
+                            <label class="form-label">Salary Range</label>
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <div class="input-group">
+                                        <span class="input-group-text salary-icon">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </span>
+                                        <input type="number" class="form-control" id="salaryMin" th:field="*{salaryMin}" 
+                                               placeholder="Minimum" min="0" step="1000">
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-center justify-content-center">
+                                    <span class="text-muted">to</span>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="input-group">
+                                        <span class="input-group-text salary-icon">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </span>
+                                        <input type="number" class="form-control" id="salaryMax" th:field="*{salaryMax}" 
+                                               placeholder="Maximum" min="0" step="1000">
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-2">
+                                    <div class="input-group" style="max-width: 200px;">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-coins"></i>
+                                        </span>
+                                        <select class="form-select" id="salaryCurrency" th:field="*{salaryCurrency}">
+                                            <option value="USD" data-icon="dollar-sign">USD ($)</option>
+                                            <option value="EUR" data-icon="euro-sign">EUR (€)</option>
+                                            <option value="GBP" data-icon="pound-sign">GBP (£)</option>
+                                            <option value="INR" data-icon="rupee-sign">INR (₹)</option>
+                                            <option value="JPY" data-icon="yen-sign">JPY (¥)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-text">Leave empty if salary is not specified or negotiable</div>
+                        </div>
+                        
+                        <!-- Job Function -->
+                        <div class="col-md-6">
+                            <label for="jobFunction" class="form-label">Job Function</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-tasks"></i></span>
+                                <input type="text" class="form-control" id="jobFunction" th:field="*{jobFunction}" 
+                                       placeholder="e.g. Engineering, Marketing, Sales">
+                            </div>
+                        </div>
+                        
+                        <!-- Job URL -->
+                        <div class="col-md-6">
+                            <label for="jobUrl" class="form-label">Application URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                <input type="url" class="form-control" id="jobUrl" th:field="*{jobUrl}" 
+                                       placeholder="https://">
+                            </div>
+                            <div class="form-text">Link to the job application page</div>
+                        </div>
+                        
+                        <!-- Tags -->
+                        <div class="col-12">
+                            <label for="tags" class="form-label">Tags</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-tags"></i></span>
+                                <input type="text" class="form-control" id="tags" 
+                                       placeholder="e.g. remote, full-stack, senior" 
+                                       th:field="*{tags}">
+                            </div>
+                            <div class="form-text">Add tags to help categorize this job</div>
+                        </div>
+                        
+                        <!-- Active Status -->
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}" checked>
+                                <label class="form-check-label" for="isActive">
+                                    This job posting is active and visible to job seekers
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a th:href="@{/jobs}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Cancel
+                    </a>
+                    <div class="d-flex gap-2">
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo me-2"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            <i class="fas fa-paper-plane me-2"></i> Post Job
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery (required for Select2) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('jobForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const currencySelect = document.getElementById('salaryCurrency');
+            const salaryIcons = document.querySelectorAll('.salary-icon i');
+            
+            // Currency to icon mapping
+            const currencyIcons = {
+                'USD': 'dollar-sign',
+                'EUR': 'euro-sign',
+                'GBP': 'pound-sign',
+                'INR': 'rupee-sign',
+                'JPY': 'yen-sign'
+            };
+            
+            // Update currency icons
+            function updateCurrencyIcons() {
+                const selectedCurrency = currencySelect.value;
+                const iconClass = `fa-${currencyIcons[selectedCurrency] || 'dollar-sign'}`;
+                
+                salaryIcons.forEach(icon => {
+                    // Remove all currency icon classes
+                    icon.className = 'fas ' + iconClass;
+                });
+            }
+            
+            // Initialize currency icons
+            updateCurrencyIcons();
+            
+            // Update icons when currency changes
+            currencySelect.addEventListener('change', updateCurrencyIcons);
+            
+            // Form submission handler
+            form.addEventListener('submit', function(e) {
+                const spinner = submitBtn.querySelector('.spinner-border');
+                const icon = submitBtn.querySelector('i');
+                
+                if (form.checkValidity()) {
+                    // Show loading state
+                    spinner.classList.remove('d-none');
+                    icon.classList.add('d-none');
+                    submitBtn.disabled = true;
+                } else {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+            
+            // Initialize Select2 for skills and tags
+            $(document).ready(function() {
+                $('.select2-multiple').select2({
+                    placeholder: 'Select or type to add',
+                    tags: true,
+                    tokenSeparators: [',', ' ']
+                });
+                
+                // Initialize tooltips
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            });
+        });
+    </script>
+    
+    <style>
+        .salary-icon {
+            display: flex;
+            align-items: center;
+        }
+        
+        .salary-icon i {
+            margin-right: 0.5rem;
+        }
+    </style>
+</body>
+</html>
