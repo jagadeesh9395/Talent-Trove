@@ -2,59 +2,231 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscription Confirmed - Talent Trove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { text-align: center; padding: 20px 0; border-bottom: 1px solid #eee; }
-        .content { padding: 20px 0; }
-        .button {
-            display: inline-block; padding: 10px 20px; background-color: #4361ee; 
-            color: white; text-decoration: none; border-radius: 4px; margin: 15px 0;
+        /* Base Styles */
+        body { 
+            font-family: 'Inter', Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #1f2937; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding: 0;
+            background-color: #f9fafb;
         }
-        .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; font-size: 12px; color: #777; }
+        
+        /* Email Container */
+        .email-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        /* Header */
+        .header { 
+            text-align: center; 
+            padding: 32px 20px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            margin: 0 0 8px 0;
+            color: white;
+        }
+        
+        .header p {
+            margin: 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* Content */
+        .content { 
+            padding: 32px;
+            color: #374151;
+        }
+        
+        /* Highlight Box */
         .highlight-box { 
-            background-color: #f0f4f8; 
-            padding: 15px; 
+            background-color: #f0f7ff; 
+            padding: 20px; 
             border-radius: 8px; 
+            margin: 24px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .highlight-box p {
+            margin: 0;
+            color: #1e40af;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        /* Button */
+        .button-container {
+            text-align: center;
+            margin: 32px 0;
+        }
+        
+        .button {
+            display: inline-block; 
+            padding: 12px 28px; 
+            background-color: #2563eb; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 6px; 
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2), 0 2px 4px -1px rgba(37, 99, 235, 0.1);
+        }
+        
+        .button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* List */
+        ul {
+            padding-left: 20px;
             margin: 20px 0;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            padding-left: 8px;
+            color: #4b5563;
+        }
+        
+        li:before {
+            content: "•";
+            color: #2563eb;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        /* Footer */
+        .footer { 
+            margin-top: 40px; 
+            padding: 24px 32px;
+            border-top: 1px solid #e5e7eb; 
+            text-align: center; 
+            font-size: 13px; 
+            color: #6b7280;
+            background-color: #f9fafb;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .footer a {
+            color: #3b82f6;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer a:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .content, .footer {
+                padding: 24px 16px;
+            }
+            
+            .header {
+                padding: 24px 16px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
-<body>
-    <div class="header">
-        <h2>Subscription Confirmed</h2>
-        <p>You're all set to receive job alerts!</p>
-    </div>
-    
-    <div class="content">
-        <p>Hello <span th:text="${recipientName}">there</span>,</p>
-        
-        <div class="highlight-box">
-            <p style="margin-top: 0;">🎉 <strong>Welcome to Talent Trove!</strong></p>
-            <p>Thank you for subscribing to our job alerts. We'll keep you updated with the latest job opportunities that match your preferences.</p>
+<body style="margin: 0; padding: 0; min-height: 100%; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+    <!--[if !mso]><!-->
+    <div style="background-color: #f9fafb; padding: 20px 0;">
+    <!--<![endif]-->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse;">
+        <tr>
+            <td style="padding: 20px;" align="center">
+                <!--[if (gte mso 9)|(IE)]>
+                <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0" width="600">
+                <tr>
+                <td width="600">
+                <![endif]-->
+                <div class="email-container" style="max-width: 600px; margin: 0 auto;">
+        <div class="header">
+            <h1>Subscription Confirmed</h1>
+            <p>You're all set to receive job alerts!</p>
         </div>
         
-        <h3>What to expect:</h3>
-        <ul>
-            <li>Personalized job recommendations based on your profile</li>
-            <li>Email notifications when new jobs match your criteria</li>
-            <li>Weekly digest of the best opportunities</li>
-            <li>Tips and advice for your job search</li>
-        </ul>
-        
-        <div style="text-align: center; margin: 25px 0;">
-            <a th:href="${baseUrl + '/jobs'}" class="button">Browse Jobs Now</a>
+        <div class="content">
+            <p style="margin: 0 0 16px 0; font-size: 15px;">Hello <strong th:text="${recipientName}">there</strong>,</p>
+            
+            <div class="highlight-box">
+                <p style="font-weight: 600; margin-bottom: 8px;">Welcome to Talent Trove!</p>
+                <p style="margin: 0;">Thank you for subscribing to our job alerts. We'll keep you updated with the latest job opportunities that match your preferences.</p>
+            </div>
+            
+            <h3 style="font-family: 'Playfair Display', serif; color: #111827; margin: 24px 0 16px 0; font-size: 18px;">What to expect:</h3>
+            <ul style="margin: 20px 0;">
+                <li>Personalized job recommendations based on your profile</li>
+                <li>Email notifications when new jobs match your criteria</li>
+                <li>Weekly digest of the best opportunities</li>
+                <li>Tips and advice for your job search</li>
+            </ul>
+            
+            <div class="button-container">
+                <a th:href="${baseUrl + '/jobs'}" class="button">
+                    <i class="fas fa-briefcase" style="margin-right: 8px;"></i> Browse Jobs Now
+                </a>
+            </div>
+            
+            <p style="margin: 24px 0 16px 0; font-size: 14px; color: #4b5563;">
+                Need to make changes to your subscription? You can 
+                <a th:href="${baseUrl + '/subscriptions/manage'}" style="color: #2563eb; text-decoration: none; font-weight: 500;">update your preferences</a> 
+                or 
+                <a th:href="${unsubscribeUrl}" style="color: #2563eb; text-decoration: none; font-weight: 500;">unsubscribe</a> 
+                at any time.
+            </p>
+            
+            <p style="margin: 24px 0 0 0; color: #4b5563;">
+                Best regards,<br>
+                <span style="color: #111827; font-weight: 500;">The Talent Trove Team</span>
+            </p>
         </div>
         
-        <p>Need to make changes to your subscription? You can <a th:href="${baseUrl + '/subscriptions/manage'}">update your preferences</a> or <a th:href="${unsubscribeUrl}">unsubscribe</a> at any time.</p>
-        
-        <p>Best regards,<br>The Talent Trove Team</p>
+        <div class="footer">
+            <p style="margin: 0 0 8px 0;">© 2023 Talent Trove. All rights reserved.</p>
+            <p style="margin: 0 0 12px 0; font-size: 12px; color: #9ca3af;">
+                This email was sent to you because you subscribed to job alerts on our platform.
+            </p>
+            <p style="margin: 0;">
+                <a th:href="${unsubscribeUrl}" style="font-size: 12px;">Unsubscribe from these notifications</a>
+            </p>
+                </div>
+                <!--[if (gte mso 9)|(IE)]>
+                </td>
+                </tr>
+                </table>
+                <![endif]-->
+            </td>
+        </tr>
+    </table>
+    <!--[if !mso]><!-->
     </div>
-    
-    <div class="footer">
-        <p>© 2023 Talent Trove. All rights reserved.</p>
-        <p>This email was sent to you because you subscribed to job alerts on our platform.</p>
-        <p><a th:href="${unsubscribeUrl}">Unsubscribe</a> from these notifications.</p>
-    </div>
+    <!--<![endif]-->
 </body>
 </html>

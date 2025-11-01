@@ -2,6 +2,7 @@ package com.job.portal.service.impl;
 
 import com.job.portal.dto.JobDto;
 import com.job.portal.exception.ResourceNotFoundException;
+import com.job.portal.kafka.JobEventProducer;
 import com.job.portal.model.Job;
 import com.job.portal.repository.JobRepository;
 import com.job.portal.repository.projection.LocationProjection;
@@ -15,7 +16,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
@@ -32,6 +35,8 @@ public class JobServiceImpl implements JobService {
     private final JobRepository jobRepository;
     private final ModelMapper modelMapper;
     private final MongoTemplate mongoTemplate;
+    private final JobEventProducer jobEventProducer;
+    private final KafkaTemplate<String, JobDto> kafkaTemplate;
 
     @Override
     public List<JobDto> getAllJobs() {
@@ -74,6 +79,7 @@ public class JobServiceImpl implements JobService {
         job.setIsActive(true);
         job.setViewCount(0);
         Job savedJob = jobRepository.save(job);
+        jobEventProducer.sendJobPostedEvent(convertToDto(savedJob));
         log.info("Created job with id: {}", savedJob.getId());
         return convertToDto(savedJob);
     }

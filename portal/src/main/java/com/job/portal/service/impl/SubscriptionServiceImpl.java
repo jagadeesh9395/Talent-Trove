@@ -4,6 +4,8 @@ import com.job.portal.dto.JobDto;
 import com.job.portal.dto.SubscriptionDto;
 import com.job.portal.exception.ResourceAlreadyExistsException;
 import com.job.portal.exception.ResourceNotFoundException;
+import java.util.UUID;
+import com.job.portal.exception.ResourceNotFoundException;
 import com.job.portal.model.Subscription;
 import com.job.portal.repository.SubscriptionRepository;
 import com.job.portal.service.EmailService;
@@ -188,12 +190,23 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     public void sendVerificationEmail(SubscriptionDto subscriptionDto) {
         log.info("Sending verification email to: {}", subscriptionDto.getEmail());
-        // In a real application, you would send an email with a verification link
-        // For now, we'll just log it
-       // log.info("Verification link for {}: {}", subscriptionDto.getEmail(), verificationLink);
         
-        // In a real implementation, you would use the email service to send the verification email
-        // emailService.sendVerificationEmail(subscriptionDto.getEmail(), verificationLink);
+        // Generate a verification token (you might want to use a more secure method in production)
+        String token = UUID.randomUUID().toString();
+        
+        // Create verification URL (replace with your actual verification endpoint)
+        String verificationLink = "http://your-application-url/api/subscriptions/verify?token=" + token;
+        
+        log.info("Verification link for {}: {}", subscriptionDto.getEmail(), verificationLink);
+        
+        // Store the token with the subscription (you'll need to add this to your Subscription entity)
+        Subscription subscription = subscriptionRepository.findByEmail(subscriptionDto.getEmail())
+            .orElseThrow(() -> new ResourceNotFoundException("Subscription not found with email: " + subscriptionDto.getEmail()));
+        subscription.setVerificationToken(token);
+        subscriptionRepository.save(subscription);
+        
+        // Send the verification email
+        emailService.sendVerificationEmail(subscriptionDto.getEmail(), verificationLink);
     }
     @Override
     public SubscriptionDto convertToDto(Subscription subscription) {

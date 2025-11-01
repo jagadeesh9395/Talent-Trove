@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class JobEventProducer {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, JobDto> kafkaTemplate;
     private final ApplicationEventPublisher eventPublisher;
     
     @Value("${spring.kafka.topic.job-notification}")
@@ -42,4 +42,5 @@ public class JobEventProducer {
         // Send to Kafka for asynchronous processing
         kafkaTemplate.send(jobNotificationTopic, eventType.name(), jobDto);
     }
+
 }

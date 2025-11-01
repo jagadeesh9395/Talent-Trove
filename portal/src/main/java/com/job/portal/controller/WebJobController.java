@@ -29,20 +29,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
 @Controller
 @RequestMapping("/jobs")
 @Slf4j
 public class WebJobController {
 
     private static final int FEATURED_JOBS_COUNT = 6;
+    private static final int DEFAULT_PAGE_SIZE = 10;
+    private final JobService jobService;
+    private final EmailService emailService;
 
     @Autowired
     public WebJobController(JobService jobService, EmailService emailService) {
         this.jobService = jobService;
         this.emailService = emailService;
     }
-
-
 
 
     @GetMapping("/")
@@ -114,9 +116,6 @@ public class WebJobController {
         }
     }
 
-    private final JobService jobService;
-    private final EmailService emailService;
-    private static final int DEFAULT_PAGE_SIZE = 10;
 
     @GetMapping
     public String listJobs(
@@ -186,7 +185,7 @@ public class WebJobController {
             return "redirect:/jobs?error=server_error";
         }
     }
-    
+
     @GetMapping("/{id}/edit")
     public String editJobForm(@PathVariable String id, Model model) {
         try {
@@ -203,18 +202,18 @@ public class WebJobController {
             return "redirect:/jobs?error=server_error";
         }
     }
-    
+
     @PostMapping("/{id}")
-    public String updateJob(@PathVariable String id, 
-                          @Valid @ModelAttribute("job") JobDto jobDto,
-                          BindingResult result,
-                          RedirectAttributes redirectAttributes) {
+    public String updateJob(@PathVariable String id,
+                            @Valid @ModelAttribute("job") JobDto jobDto,
+                            BindingResult result,
+                            RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.job", result);
             redirectAttributes.addFlashAttribute("job", jobDto);
             return "redirect:/jobs/" + id + "/edit?error=validation";
         }
-        
+
         try {
             jobDto.setId(id);
             JobDto updatedJob = jobService.updateJob(jobDto.getId(), jobDto);
@@ -226,7 +225,7 @@ public class WebJobController {
             return "redirect:/jobs/" + id + "/edit?error=server";
         }
     }
-    
+
     @GetMapping("/{id}/share")
     public String shareJob(@PathVariable String id, Model model) throws UnsupportedEncodingException {
         try {
@@ -235,24 +234,24 @@ public class WebJobController {
                 log.warn("Job not found for sharing - ID: {}", id);
                 return "redirect:/jobs?error=not_found";
             }
-            
+
             // Generate shareable links
             String baseUrl = "https://yourdomain.com";
             String jobUrl = baseUrl + "/jobs/" + id;
             String shareText = "Check out this job: " + job.getTitle() + " at " + job.getCompanyName();
-            
+
             // Encode URLs for sharing
             String encodedShareText = URLEncoder.encode(shareText, StandardCharsets.UTF_8.toString());
             String encodedJobTitle = URLEncoder.encode(job.getTitle(), StandardCharsets.UTF_8.toString());
             String encodedJobUrl = URLEncoder.encode(jobUrl, StandardCharsets.UTF_8.toString());
-            
+
             // Pre-construct sharing URLs
             String linkedInUrl = String.format("https://www.linkedin.com/sharing/share-offsite/?url=%s", encodedJobUrl);
             String twitterUrl = String.format("https://twitter.com/intent/tweet?text=%s&url=%s", encodedShareText, encodedJobUrl);
-            String emailUrl = String.format("mailto:?subject=Job Opportunity: %s&body=%s%n%n%s", 
-                encodedJobTitle, encodedShareText, jobUrl);
+            String emailUrl = String.format("mailto:?subject=Job Opportunity: %s&body=%s%n%n%s",
+                    encodedJobTitle, encodedShareText, jobUrl);
             String whatsappUrl = String.format("https://wa.me/?text=%s %s", encodedShareText, encodedJobUrl);
-            
+
             model.addAttribute("job", job);
             model.addAttribute("shareLink", jobUrl);
             model.addAttribute("shareText", shareText);
@@ -260,7 +259,7 @@ public class WebJobController {
             model.addAttribute("twitterUrl", twitterUrl);
             model.addAttribute("emailUrl", emailUrl);
             model.addAttribute("whatsappUrl", whatsappUrl);
-            
+
             return "jobs/share";
         } catch (Exception e) {
             log.error("Error sharing job - ID: " + id, e);
@@ -289,40 +288,42 @@ public class WebJobController {
                 log.warn("Job not found with ID: {}", jobId);
                 return "redirect:/jobs?error=not_found";
             }
-            
+
             model.addAttribute("job", job);
             model.addAttribute("formattedDate", formatDate(job.getPostedDate()));
             model.addAttribute("jobUrl", "/jobs/" + job.getId());
-            
+
             return "jobs/post-confirmation";
         } catch (Exception e) {
             log.error("Error showing job confirmation", e);
             return "redirect:/jobs?error=server_error";
         }
     }
-    
+
     private String formatDate(LocalDateTime date) {
         if (date == null) return "";
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM d, yyyy 'at' h:mm a");
         return date.format(formatter);
     }
-    
+
     @GetMapping("/test-email")
     @ResponseBody
     public String testEmail() {
         try {
             log.info("Sending test email...");
+            // Call the method with the correct number of arguments
+            // The method expects: (to, recipientName, jobTitle, jobUrl)
             emailService.sendJobNotificationEmail(
-                "jagadeeshwarrao.k@gmail.com",  // Replace with your test email
-                "Test User",
-                "Test Job Notification",
-                "This is a test email to verify email sending functionality.",
-                "/jobs/1"
+                    "jagadeeshwarrao.k@gmail.com",  // to
+                    "Test User",                    // recipientName
+                    "Test Job Notification",
+                    "Test job description",// jobTitle
+                    "/jobs/1"                      // jobUrl
             );
-            return "Test email sent successfully!";
+            return "Test email sent successfully! Check your email inbox.";
         } catch (Exception e) {
             log.error("Failed to send test email", e);
-            return "Failed to send test email: " + e.getMessage();
+            return "Failed to send test email: " + e.getMessage() + ". Please check server logs for more details.";
         }
     }
 

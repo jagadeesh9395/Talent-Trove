@@ -175,8 +175,8 @@
                     <div class="icon-success">
                         <i class="fas fa-check-circle"></i>
                     </div>
-                    <h2 class="mb-3">Success!</h2>
-                    <p class="lead" th:text="${successMessage}">Your subscription has been created successfully!</p>
+                    <h2 class="mb-3" style="font-family: 'Playfair Display', serif; color: #1f2937;">Success!</h2>
+                    <p class="lead" th:text="${successMessage}" style="font-family: 'Inter', sans-serif; color: #4b5563;">Your subscription has been created successfully!</p>
                 </div>
                 
                 <!-- Error Message -->
@@ -184,19 +184,18 @@
                     <div class="icon-success text-danger">
                         <i class="fas fa-exclamation-circle"></i>
                     </div>
-                    <h2 class="mb-3">Oops!</h2>
-                    <p class="lead text-danger" th:text="${errorMessage}">An error occurred while processing your request.</p>
+                    <h2 class="mb-3" style="font-family: 'Playfair Display', serif; color: #dc2626;">Oops!</h2>
+                    <p class="lead text-danger" th:text="${errorMessage}" style="font-family: 'Inter', sans-serif;">An error occurred while processing your request.</p>
                 </div>
                 
-                <div class="mt-4">
-                    <a href="/" class="btn btn-primary btn-lg px-4 me-3">
-                        <i class="fas fa-home me-2"></i>Back to Home
+                <div class="mt-5">
+                    <a th:href="@{/jobs}" class="btn btn-primary btn-lg px-4 me-3" style="background-color: #2563eb; border: none; font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.5px; transition: all 0.3s ease;">
+                        <i class="fas fa-briefcase me-2"></i>Back to Jobs
                     </a>
-                    <a href="/subscriptions/new" class="btn btn-outline-secondary btn-lg px-4">
+                    <a href="/subscriptions/new" class="btn btn-outline-secondary btn-lg px-4" style="font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.5px; border-color: #d1d5db; color: #4b5563; transition: all 0.3s ease;">
                         <i class="fas fa-bell me-2"></i>Create Another Alert
                     </a>
                 </div>
-            </div>
         </div>
     </div>
 
