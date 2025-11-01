@@ -617,10 +617,10 @@
                                 <h3 class="job-title mb-1" th:text="${job.title}">Job Title</h3>
                                 <div class="company-info mb-2">
                                     <span class="company-name fw-bold" th:text="${job.companyName}">Company Name</span>
-                                    <span class="text-muted ms-2" th:if="${job.location}">
-                                            <i class="fas fa-map-marker-alt me-1"></i>
-                                            <span th:text="${job.location}">Location</span>
-                                        </span>
+                                    <span class="ms-2" th:if="${job.location}" style="color: #4f46e5;">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        <span th:text="${job.location}">Location</span>
+                                    </span>
                                 </div>
                             </div>
                             <div th:if="${job.companyLogo != null}" class="d-flex align-items-center justify-content-center rounded-circle bg-light"
@@ -731,7 +731,6 @@
             </a>
         </div>
     </div>
-    </div>
     <div class="container">
         <div class="row g-4">
             <div class="col-md-4">
@@ -779,7 +778,7 @@
 <!-- Simple Footer -->
 <footer class="bg-light py-4 mt-5">
     <div class="container text-center">
-        <p class="mb-0 text-muted">&copy; 2023 TalentTrove. All rights reserved.</p>
+        <p class="mb-0 text-muted">&copy; 2023 Talent Trove. All rights reserved.</p>
     </div>
 </footer>
 

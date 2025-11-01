@@ -105,15 +105,24 @@ public class EmailServiceImpl implements EmailService {
 
             String subject = String.format(jobNotificationSubject, jobTitle);
             String jobDetailsUrl = baseUrl + jobUrl;
+            String applicationUrl = jobDetailsUrl + "/apply";
 
             // Prepare the evaluation context
             Context context = new Context();
+            context.setVariable("to", to);
             context.setVariable("recipientName", recipientName);
             context.setVariable("jobTitle", jobTitle);
             context.setVariable("jobDescription", jobDescription);
             context.setVariable("jobDetailsUrl", jobDetailsUrl);
+            context.setVariable("applicationUrl", applicationUrl);
             context.setVariable("currentDate", LocalDate.now().format(dateFormatter));
             context.setVariable("unsubscribeUrl", baseUrl + "/subscriptions/unsubscribe?email=" + to);
+            context.setVariable("baseUrl", baseUrl);
+            
+            // Set default values for optional fields
+            context.setVariable("companyName", "");
+            context.setVariable("location", "");
+            context.setVariable("jobType", "");
 
             // Process the template
             String emailContent = templateEngine.process(JOB_NOTIFICATION_TEMPLATE, context);
@@ -128,6 +137,77 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    /**
+     * Sends a job notification email with all job details
+     * @param to Recipient email
+     * @param recipientName Recipient's name
+     * @param jobDto Job details
+     */
+    @Async
+    public void sendJobNotificationEmail(String to, String recipientName, JobDto jobDto) {
+        if (jobDto == null) {
+            log.error("JobDto cannot be null when sending job notification email to: {}", to);
+            return;
+        }
+        
+        String jobTitle = jobDto.getTitle();
+        String jobDescription = jobDto.getDescription();
+        String jobUrl = jobDto.getJobUrl();
+        
+        try {
+            log.info("Sending job notification email to: {} - Job: {}", to, jobTitle);
+
+            String subject = String.format(jobNotificationSubject, jobTitle);
+            String jobDetailsUrl = baseUrl + jobUrl;
+            String applicationUrl = jobDetailsUrl + "/apply";
+
+            // Prepare the evaluation context
+            Context context = new Context();
+            context.setVariable("to", to);
+            context.setVariable("recipientName", recipientName);
+            context.setVariable("jobTitle", jobTitle);
+            context.setVariable("jobDescription", jobDescription);
+            context.setVariable("jobDetailsUrl", jobDetailsUrl);
+            context.setVariable("applicationUrl", applicationUrl);
+            context.setVariable("currentDate", LocalDate.now().format(dateFormatter));
+            context.setVariable("unsubscribeUrl", baseUrl + "/subscriptions/unsubscribe?email=" + to);
+            context.setVariable("baseUrl", baseUrl);
+            
+            // Set job details
+            context.setVariable("companyName", jobDto.getCompanyName());
+            context.setVariable("location", jobDto.getLocation());
+            context.setVariable("jobType", jobDto.getEmploymentType());
+            
+            // Format salary if available
+            String salaryInfo = "";
+            if (jobDto.getSalaryMin() != null || jobDto.getSalaryMax() != null) {
+                String currency = jobDto.getSalaryCurrency() != null ? jobDto.getSalaryCurrency() : "";
+                if (jobDto.getSalaryMin() != null && jobDto.getSalaryMax() != null) {
+                    salaryInfo = String.format("%s%s - %s%s", currency, 
+                            currencyFormatter.format(jobDto.getSalaryMin()),
+                            currency, 
+                            currencyFormatter.format(jobDto.getSalaryMax()));
+                } else if (jobDto.getSalaryMin() != null) {
+                    salaryInfo = String.format("%s%s (Min)", currency, currencyFormatter.format(jobDto.getSalaryMin()));
+                } else if (jobDto.getSalaryMax() != null) {
+                    salaryInfo = String.format("Up to %s%s", currency, currencyFormatter.format(jobDto.getSalaryMax()));
+                }
+            }
+            context.setVariable("salaryInfo", salaryInfo);
+            
+            // Process the template
+            String emailContent = templateEngine.process(JOB_NOTIFICATION_TEMPLATE, context);
+
+            // Send the email
+            sendEmail(to, subject, emailContent, true);
+            log.info("Job notification email sent successfully to: {}", to);
+
+        } catch (Exception e) {
+            log.error("Failed to send job notification email to: {}", to, e);
+            throw new RuntimeException("Failed to send job notification email", e);
+        }
+    }
+    
     // Keep the old method signature for backward compatibility
     @Async
     public void sendJobNotificationEmail(String to, String recipientName, String jobTitle, String jobUrl) {

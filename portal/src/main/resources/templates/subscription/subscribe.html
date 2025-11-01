@@ -12,6 +12,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
     <style>
         :root {
             --primary-color: #4361ee;
@@ -146,7 +155,7 @@
                     <!-- Success/Error Messages -->
                     <div th:if="${successMessage}" class="alert alert-success mb-4" th:text="${successMessage}"></div>
                     <div th:if="${errorMessage}" class="alert alert-danger mb-4" th:text="${errorMessage}"></div>
-                    
+
                     <form th:action="@{/subscriptions}" method="post" id="subscriptionForm" th:object="${subscriptionDto}">
                         <!-- Form Errors -->
                         <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
@@ -188,12 +197,32 @@
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
                                         <input type="text" class="form-control form-control-lg" id="jobTitle"
-                                               name="keywords" th:value="${#strings.listJoin(subscriptionDto.keywords, ', ')}" placeholder="e.g., Software Engineer, Marketing Manager">
+                                               name="keywords" th:value="${#strings.listJoin(subscriptionDto.keywords, ', ')}"
+                                               placeholder="e.g., Software Engineer, Marketing Manager">
                                     </div>
                                     <div class="form-text">Separate multiple keywords with commas</div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="location" class="form-label fw-semibold">Preferred Location</label>
+                                    <label for="skills" class="form-label fw-semibold">Required Skills</label>
+                                    <select class="form-control form-control-lg select2-multiple" id="skills" name="skills" multiple="multiple">
+                                        <option value="Java">Java</option>
+                                        <option value="Spring Boot">Spring Boot</option>
+                                        <option value="React">React</option>
+                                        <option value="JavaScript">JavaScript</option>
+                                        <option value="Python">Python</option>
+                                        <option value="Django">Django</option>
+                                        <option value="SQL">SQL</option>
+                                        <option value="AWS">AWS</option>
+                                        <option value="Docker">Docker</option>
+                                        <option value="Kubernetes">Kubernetes</option>
+                                    </select>
+                                    <div class="form-text">Select or type to add skills (select multiple)</div>
+                                    <div class="invalid-feedback" id="skillsError" style="display: none;">
+                                        Please select at least one skill
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="locations" class="form-label fw-semibold">Preferred Location</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt text-muted"></i></span>
                                         <input type="text" class="form-control form-control-lg" id="locations"
@@ -232,13 +261,16 @@
 
                                 <div class="col-md-6">
                                     <label for="frequency" class="form-label fw-semibold">Alert Frequency</label>
-                                    <select class="form-select form-select-lg" id="frequency" name="frequency" th:value="${subscriptionDto.frequency}">
-                                        <option th:each="freq : ${frequencies}" 
-                                                th:value="${freq}" 
-                                                th:text="${freq}" 
-                                                th:selected="${subscriptionDto.frequency == freq}">
+                                    <select class="form-select form-select-lg" id="frequency" name="frequency" th:field="*{frequency}" required>
+                                        <option value="">Select frequency...</option>
+                                        <option th:each="freq : ${T(com.job.portal.model.NotificationFrequency).values()}"
+                                                th:value="${freq}"
+                                                th:text="${freq.displayName}">
                                         </option>
                                     </select>
+                                    <div class="invalid-feedback">
+                                        Please select an alert frequency
+                                    </div>
                                 </div>
                             </div>
 
@@ -405,13 +437,15 @@
 </div>
 
 <!-- Form validation and animations -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     // Add smooth scrolling for anchor links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
         if (target) {
             target.scrollIntoView({
                 behavior: 'smooth',
@@ -441,9 +475,19 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         })
 })()
 
-// Add animation to form elements
-document.addEventListener('DOMContentLoaded', function() {
-    const formElements = document.querySelectorAll('#subscriptionForm .form-control, #subscriptionForm .form-select, #subscriptionForm .form-check-input');
+// Initialize Select2 for skills
+$(document).ready(function() {
+    $('.select2-multiple').select2({
+        theme: 'bootstrap-5',
+        placeholder: 'Select skills',
+        allowClear: true,
+        tags: true,
+        tokenSeparators: [',', ' '],
+        width: '100%'
+    });
+
+    // Add animation to form elements
+    const formElements = document.querySelectorAll('#subscriptionForm .form-control, #subscriptionForm .form-select, #subscriptionForm .form-check-input, .select2-selection');
     formElements.forEach((element, index) => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(20px)';
@@ -455,6 +499,33 @@ document.addEventListener('DOMContentLoaded', function() {
         element.style.opacity = '1';
         element.style.transform = 'translateY(0)';
     });
+
+    // Custom validation for skills
+    const form = document.getElementById('subscriptionForm');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            const skillsSelect = document.getElementById('skills');
+            const skillsError = document.getElementById('skillsError');
+            const selectedSkills = $('#skills').select2('data');
+            
+            if (selectedSkills.length === 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                skillsError.style.display = 'block';
+                skillsSelect.classList.add('is-invalid');
+            } else {
+                skillsError.style.display = 'none';
+                skillsSelect.classList.remove('is-invalid');
+            }
+            
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            form.classList.add('was-validated');
+        });
+    }
 });
     (function () {
         'use strict'
@@ -476,5 +547,6 @@ document.addEventListener('DOMContentLoaded', function() {
             })
     })()
 </script>
+`
 </body>
 </html>
